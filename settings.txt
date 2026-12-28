@@ -18,6 +18,17 @@ password_label=PASSWORD
 cols=4
 rows=5
 
+# Where to save PDFs (empty = same folder as each CSV file)
+# Example Windows: output_dir=C:\Users\Me\Desktop\Vouchers
+# Example Mac/Linux: output_dir=/home/me/vouchers
+output_dir=
+
+# PDF file name. Default adds the package size and date/time so files stay unique:
+# 1g.csv -> 1G_2026-12-28_143022.pdf, 3g.csv -> 3G_2026-12-28_143022.pdf
+# Placeholders: {name} (1G), {stem} (1g), {date}, {time}, {timestamp}
+# Set a fixed name to stop adding the date/time, e.g. output_name=my-vouchers.pdf
+output_name={name}_{timestamp}.pdf
+
 # Price by validity days
 # The CSV "Uptime Limit" column (1d, 2d, 28d) picks the price.
 price_1day=USD0.50

@@ -19,10 +19,26 @@ INSTALL ONCE, RUN FROM ANYWHERE
 WINDOWS DOUBLE-CLICK (no install needed)
   1. Put your MikroTik CSV export in this folder.
   2. Double-click make.bat, or run "Voucher Maker.exe".
-  3. A window opens and prints progress. Press Enter at the end.
+  3. A window opens and prints the output folder and each PDF path.
 
 LINUX / MAC
   ./make.sh
+
+WHERE PDFS ARE SAVED
+  By default, beside each CSV file. The name uses the package size plus
+  date and time so files stay unique:
+    1g.csv -> 1G_2026-12-28_143022.pdf
+    3g.csv -> 3G_2026-12-28_143022.pdf
+    5g.csv -> 5G_2026-12-28_143022.pdf
+
+  Change the output folder:
+    vouchers --output-dir "C:\Vouchers"
+    vouchers --set output_dir="C:\Vouchers"
+
+  Choose the PDF name:
+    vouchers 1g.csv --name "today.pdf"
+    vouchers 1g.csv --output "C:\Vouchers\today.pdf"
+    vouchers --set "output_name={name}_{date}.pdf"
 
 MULTIPLE FILES
   It makes one PDF for each different CSV file.
@@ -32,16 +48,26 @@ MULTIPLE FILES
 CHANGE SETTINGS WITHOUT OPENING A TEXT FILE
   Your settings are saved in a safe user folder:
     Windows:  %APPDATA%\Voucher Maker\settings.txt
-    Mac/Linux: ~/.config/voucher-maker/settings.txt
+    macOS:    ~/Library/Application Support/Voucher Maker/settings.txt
+    Linux:    ~/.config/voucher-maker/settings.txt
 
   Examples (work from any folder):
     vouchers --show-settings
+    vouchers --settings-path
+    vouchers --open-settings
     vouchers --set title="Skycomm Internet"
     vouchers --set footer_line3="+263 77 220 5606"
     vouchers --set price_28day=USD5.00
     vouchers --set cols=4 --set rows=5
     vouchers --get price_28day
     vouchers --reset-settings --yes
+
+  To open settings.txt in an editor yourself:
+    Windows:  notepad "%APPDATA%\Voucher Maker\settings.txt"
+    Linux:    mousepad ~/.config/voucher-maker/settings.txt
+              kate ~/.config/voucher-maker/settings.txt
+              xdg-open ~/.config/voucher-maker/settings.txt
+    macOS:    open -a TextEdit ~/Library/Application\ Support/Voucher\ Maker/settings.txt
 
   Layout examples:
     cols=4 rows=5  -> 20 cards per page

@@ -10,8 +10,11 @@ import hashlib
 import json
 import os
 import re
+import shlex
+import shutil
 import subprocess
 import sys
+from datetime import datetime
 from pathlib import Path
 
 ABOUT = "Voucher Maker by Blessed Tanaka Saunyama (saunyamabt.dev, 0787869769, saunyamajunior@gmail.com) | Dedicated to Vincent Kurauvoune"
@@ -25,6 +28,8 @@ DEFAULT_SETTINGS = {
     "password_label": "PASSWORD",
     "cols": 4,
     "rows": 5,
+    "output_dir": "",
+    "output_name": "{name}_{timestamp}.pdf",
     "price_by_days": {
         "1": "USD0.50",
         "2": "USD1.00",
@@ -38,7 +43,7 @@ DEFAULT_SETTINGS = {
     "email": "saunyamajunior@gmail.com",
 }
 
-DEFAULT_TXT = """# Voucher settings (open with Notepad / any text editor)
+DEFAULT_TXT = r"""# Voucher settings (open with Notepad / any text editor)
 # Lines starting with # are comments.
 # Dedicated to Vincent Kurauvoune
 # Permanent settings live in your user config folder.
@@ -61,6 +66,17 @@ password_label=PASSWORD
 # 4x5=20 (default), 4x4=16, 2x5=10, 3x3=9
 cols=4
 rows=5
+
+# Where to save PDFs (empty = same folder as each CSV file)
+# Example Windows: output_dir=C:\Users\Me\Desktop\Vouchers
+# Example Mac/Linux: output_dir=/home/me/vouchers
+output_dir=
+
+# PDF file name. Default adds the package size and date/time so files stay unique:
+# 1g.csv -> 1G_2026-12-28_143022.pdf, 3g.csv -> 3G_2026-12-28_143022.pdf
+# Placeholders: {name} (1G), {stem} (1g), {date}, {time}, {timestamp}
+# Set a fixed name to stop adding the date/time, e.g. output_name=my-vouchers.pdf
+output_name={name}_{timestamp}.pdf
 
 # Price by validity days
 # The CSV "Uptime Limit" column (1d, 2d, 28d) picks the price.
@@ -141,9 +157,61 @@ def safe_config_path():
     if os.name == "nt":
         base = Path(os.environ.get("APPDATA") or (Path.home() / "AppData" / "Roaming"))
         return base / "Voucher Maker" / "settings.txt"
+    if sys.platform == "darwin":
+        return Path.home() / "Library" / "Application Support" / "Voucher Maker" / "settings.txt"
     xdg = os.environ.get("XDG_CONFIG_HOME")
     base = Path(xdg) if xdg else (Path.home() / ".config")
     return base / "voucher-maker" / "settings.txt"
+
+
+def expand_user_path(value):
+    """Expand ~ and environment variables such as %APPDATA% or $HOME."""
+    return Path(os.path.expandvars(os.path.expanduser(str(value).strip())))
+
+
+def resolve_output_dir(value):
+    """Return an absolute output folder, or None to save beside each CSV."""
+    if value is None:
+        value = ""
+    value = str(value).strip()
+    if not value:
+        return None
+    p = expand_user_path(value)
+    if not p.is_absolute():
+        p = Path.cwd() / p
+    return p.resolve()
+
+
+def editor_commands(path):
+    """Candidate editor commands for the current OS."""
+    p = str(path)
+    if os.name == "nt":
+        return [["notepad", p]]
+    if sys.platform == "darwin":
+        return [["open", "-a", "TextEdit", p], ["open", p]]
+    cmds = []
+    chosen = os.environ.get("VISUAL") or os.environ.get("EDITOR")
+    if chosen:
+        try:
+            cmds.append(shlex.split(chosen) + [p])
+        except ValueError:
+            pass
+    for name in ("xdg-open", "mousepad", "kate", "gedit", "kwrite", "leafpad", "pluma", "nano", "vi"):
+        cmds.append([name, p])
+    return cmds
+
+
+def open_in_editor(path):
+    for cmd in editor_commands(path):
+        if os.name != "nt" and not shutil.which(cmd[0]):
+            continue
+        try:
+            subprocess.run(cmd, check=False)
+            return True
+        except OSError:
+            continue
+    print(f"Could not open an editor automatically. Open this file yourself:\n  {path}")
+    return False
 
 
 def settings_candidates(explicit=None):
@@ -223,6 +291,9 @@ def write_settings(S, target=None):
         f"cols={S.get('cols', 4)}",
         f"rows={S.get('rows', 5)}",
         "",
+        f"output_dir={S.get('output_dir', '')}",
+        f"output_name={S.get('output_name', '')}",
+        "",
     ]
     for days in sorted((int(k) for k in S.get("price_by_days", {})), key=int):
         lines.append(f"price_{days}day={S['price_by_days'][str(days)]}")
@@ -239,6 +310,11 @@ def _normalise_key(key, prices):
         "phone": "footer_line3",
         "user_label": "username_label",
         "pass_label": "password_label",
+        "output_folder": "output_dir",
+        "outdir": "output_dir",
+        "pdf_name": "output_name",
+        "filename": "output_name",
+        "name": "output_name",
     }
     k = aliases.get(k, k)
     m = re.match(r"^price_?(\d+)(?:_?day|d)?$", k)
@@ -249,11 +325,41 @@ def _normalise_key(key, prices):
     return k
 
 
+def _migrate_local_settings(config):
+    """Copy an old local settings.txt into the safe user config, once."""
+    if config.exists():
+        return
+    for p in settings_candidates()[1:]:
+        if p.exists() and p.is_file():
+            try:
+                data = _parse_txt_settings(p.read_text(encoding="utf-8-sig", errors="replace"))
+                if not data:
+                    continue
+                S0 = DEFAULT_SETTINGS.copy()
+                S0.update({k: v for k, v in data.items() if k != "price_by_days"})
+                pdb = DEFAULT_SETTINGS["price_by_days"].copy()
+                pdb.update(data.get("price_by_days", {}))
+                S0["price_by_days"] = pdb
+                write_settings(S0, config)
+                print(f"Copied your existing settings from {p.name} into your user config.")
+                return
+            except (OSError, ValueError):
+                pass
+
+
 def handle_config_command(argv):
-    """Handles --set / --get / --show-settings / --settings-path / --reset-settings."""
+    """Handles --set / --get / --show-settings / --settings-path / --open-settings / --reset-settings."""
     config = safe_config_path()
     if "--settings-path" in argv:
         print(config)
+        return 0
+
+    if "--open-settings" in argv or "--edit-settings" in argv:
+        _migrate_local_settings(config)
+        if not config.exists():
+            load_settings()
+        print(f"Opening: {config}")
+        open_in_editor(config)
         return 0
 
     if "--reset-settings" in argv:
@@ -279,24 +385,7 @@ def handle_config_command(argv):
             i += 1
 
     if pairs or "--show-settings" in argv or "--get" in argv:
-        # If the user has an old local settings.txt but no safe config yet, carry it over once.
-        if not config.exists():
-            for p in settings_candidates()[1:]:
-                if p.exists() and p.is_file():
-                    try:
-                        data = _parse_txt_settings(p.read_text(encoding="utf-8-sig", errors="replace"))
-                        if data:
-                            S0 = DEFAULT_SETTINGS.copy()
-                            S0.update({k: v for k, v in data.items() if k != "price_by_days"})
-                            pdb = DEFAULT_SETTINGS["price_by_days"].copy()
-                            pdb.update(data.get("price_by_days", {}))
-                            S0["price_by_days"] = pdb
-                            write_settings(S0, config)
-                            print(f"Copied your existing settings from {p.name} into your user config.")
-                            break
-                    except (OSError, ValueError):
-                        pass
-
+        _migrate_local_settings(config)
         S, path = load_settings()
 
         if pairs:
@@ -332,7 +421,7 @@ def handle_config_command(argv):
         print(f"Config file: {config}")
         print(f"Loaded from: {path}")
         print()
-        for key in ("title", "subtitle", "footer_line1", "footer_line3", "username_label", "password_label", "cols", "rows", "author", "website", "phone", "email"):
+        for key in ("title", "subtitle", "footer_line1", "footer_line3", "username_label", "password_label", "cols", "rows", "output_dir", "output_name", "author", "website", "phone", "email"):
             print(f"  {key}={S.get(key, '')}")
         print()
         print("Prices:")
@@ -575,6 +664,41 @@ def clean_stem(stem):
     return clean or "vouchers"
 
 
+def package_label(stem):
+    """Turn '1g', '3G', '1g December 20206' into '1G', '3G', '1G'."""
+    m = re.match(r"^\s*(\d+)\s*g(?:b)?(?:\b|_)", stem, re.IGNORECASE)
+    return f"{m.group(1)}G" if m else clean_stem(stem)
+
+
+def output_filename(stem, template, when=None):
+    """Build the PDF file name; default is <package>_<date>_<time>.pdf."""
+    when = when or datetime.now()
+    label = package_label(stem)
+    clean = clean_stem(stem)
+    date = when.strftime("%Y-%m-%d")
+    clock = when.strftime("%H%M%S")
+    fields = {
+        "name": label,
+        "stem": clean,
+        "date": date,
+        "time": clock,
+        "timestamp": f"{date}_{clock}",
+    }
+    template = str(template).strip() if template else "{name}_{timestamp}.pdf"
+    if "/" in template or "\\" in template:
+        raise ValueError("Use --output-dir for folders; the PDF name cannot contain a folder path")
+    try:
+        name = template.format(**fields)
+    except (KeyError, ValueError, IndexError) as e:
+        raise ValueError(f"Bad output_name template {template!r}: {e}")
+    name = re.sub(r'[<>:"|?*\x00-\x1f]', "_", name).strip(" .")
+    if not name:
+        raise ValueError("PDF file name cannot be empty")
+    if not name.lower().endswith(".pdf"):
+        name += ".pdf"
+    return name
+
+
 def unique_output(base):
     if not base.exists():
         return base
@@ -593,7 +717,7 @@ def ask(prompt):
         return ""
 
 
-def process_file(path, S, seen, used_outputs, cli_price=None, cli_valid=None):
+def process_file(path, S, seen, used_outputs, cli_price=None, cli_valid=None, out_dir=None, name_template=None):
     p = Path(path)
     if not p.exists():
         raise FileNotFoundError(f"not found: {p}")
@@ -639,7 +763,8 @@ def process_file(path, S, seen, used_outputs, cli_price=None, cli_valid=None):
     p = normalize_file(p)
     seen[sig] = p.name
 
-    out = p.with_name(clean_stem(p.stem) + "_vouchers.pdf")
+    name = output_filename(p.stem, name_template if name_template is not None else S.get("output_name"))
+    out = (out_dir if out_dir else p.parent) / name
     if out in used_outputs or out.exists():
         out = unique_output(out)
     used_outputs.add(out)
@@ -647,7 +772,7 @@ def process_file(path, S, seen, used_outputs, cli_price=None, cli_valid=None):
     make_pdf(creds, out, price, valid_text, S)
     per_page = S["cols"] * S["rows"]
     pages = (len(creds) + per_page - 1) // per_page
-    print(f"OK: {out.name} | {len(creds)} cards, {pages} page(s) | {price} | {valid_text}")
+    print(f"OK: {out} | {len(creds)} cards, {pages} page(s) | {price} | {valid_text}")
     if bad_rows:
         print(f"  Note: skipped {bad_rows} row(s) with a missing username or password.")
     return "ok"
@@ -669,16 +794,33 @@ def find_candidates(folder, explicit):
 def print_help(program):
     print(f"{ABOUT}\n")
     print("Usage:")
-    print(f"  {program} [file.csv ...] [--price USD1.00] [--valid \"2 days\"]")
-    print(f"  {program} [--cols 4] [--rows 5] [--settings path/to/settings.txt]")
+    print(f"  {program} [file.csv ...] [options]")
+    print("")
+    print("Generation options:")
+    print("  --price USD1.00          Price printed on cards (overrides settings for this run)")
+    print("  --valid \"2 days\"         Validity printed on cards (default: from CSV Uptime Limit)")
+    print("  --cols 4  --rows 5       Cards per page (default: 4 x 5 = 20)")
+    print("  --settings PATH          Use a different settings file for this run only")
+    print("  --output-dir PATH        Save PDFs here (-o, --outdir; or set output_dir)")
+    print("  --name FILE.pdf          PDF file name (-n, --filename; or set output_name)")
+    print("  --output PATH            Folder or full PDF path in one flag")
+    print("")
+    print("PDF name template: {name} (1G), {stem} (1g), {date}, {time}, {timestamp}")
+    print("  Default output_name={name}_{timestamp}.pdf -> 1g.csv => 1G_2026-12-28_143022.pdf")
     print("")
     print("Settings (saved in your user config folder, safe from accidental deletion):")
-    print(f"  {program} --show-settings")
-    print(f"  {program} --settings-path")
+    print(f"  {program} --show-settings                  Show every setting and price")
+    print(f"  {program} --settings-path                  Print the settings file path")
+    print(f"  {program} --open-settings                  Open settings in Notepad / TextEdit / mousepad / kate")
     print(f"  {program} --set title=\"Skycomm Internet\" --set price_28day=USD5.00")
-    print(f"  {program} --set cols=4 --set rows=5 --set footer_line3=\"+263 77 220 5606\"")
-    print(f"  {program} --get price_28day")
-    print(f"  {program} --reset-settings --yes")
+    print(f"  {program} --set output_dir=\"C:\\Vouchers\" --set output_name=\"{{name}}_{{date}}.pdf\"")
+    print(f"  {program} --output-dir \"C:\\Vouchers\" --name \"{{name}}_{{date}}.pdf\"")
+    print(f"  {program} --get price_28day                Read one setting")
+    print(f"  {program} --reset-settings --yes           Restore all defaults")
+    print("")
+    print("Setting keys: title, subtitle, footer_line1, footer_line3, username_label,")
+    print("  password_label, cols, rows, output_dir, output_name, price_<days>day,")
+    print("  by, contact, email, author, website, phone")
     print("")
     print("No file given: scans the current folder for MikroTik voucher CSV/HTML files.")
     print("Files with the same vouchers are skipped, even if the file names differ.")
@@ -708,11 +850,15 @@ def main(argv=None):
         S, settings_path = load_settings()
         price = None
         valid = None
+        cli_out_dir = None
+        name_template = None
         explicit = []
         i = 0
         while i < len(argv):
             a = argv[i]
-            if a in ("--price", "--valid", "--cols", "--rows", "--settings") and i + 1 < len(argv):
+            if a in ("--price", "--valid", "--cols", "--rows", "--settings",
+                     "--output-dir", "--outdir", "-o", "--name", "--filename", "-n",
+                     "--output") and i + 1 < len(argv):
                 val = argv[i + 1]
                 if a == "--price":
                     price = val
@@ -724,8 +870,21 @@ def main(argv=None):
                     S["rows"] = _positive_int(val, "rows")
                 elif a == "--settings":
                     S, settings_path = load_settings(val)
+                elif a in ("--output-dir", "--outdir", "-o"):
+                    cli_out_dir = resolve_output_dir(val)
+                elif a in ("--name", "--filename", "-n"):
+                    name_template = val
+                elif a == "--output":
+                    cand = expand_user_path(val)
+                    if cand.suffix.lower() == ".pdf" and cand.name not in ("", ".", ".."):
+                        if cli_out_dir is None and str(cand.parent) not in ("", "."):
+                            cli_out_dir = cand.parent.resolve()
+                        if name_template is None:
+                            name_template = cand.name
+                    elif cli_out_dir is None:
+                        cli_out_dir = cand.resolve()
                 i += 2
-            elif a.startswith("--"):
+            elif a.startswith("-") and len(a) > 1:
                 print(f"Unknown option: {a}")
                 print_help(program)
                 return 2
@@ -733,9 +892,19 @@ def main(argv=None):
                 explicit.append(a)
                 i += 1
 
+        out_dir = cli_out_dir if cli_out_dir is not None else resolve_output_dir(S.get("output_dir"))
+        if name_template is not None:
+            output_filename("1g", name_template)  # validate early
+        if out_dir is not None:
+            try:
+                out_dir.mkdir(parents=True, exist_ok=True)
+            except OSError as e:
+                raise ValueError(f"Could not create output folder {out_dir}: {e}")
+
         print(ABOUT)
         print("-" * len(ABOUT))
         print(f"Settings: {settings_path if settings_path else 'built-in defaults'}")
+        print(f"Output folder: {out_dir if out_dir else 'same folder as each CSV file'}")
         print(f"Layout: {S['cols']} x {S['rows']} ({S['cols'] * S['rows']} cards per page)")
         print()
 
@@ -760,7 +929,8 @@ def main(argv=None):
         ok = skipped = errors = 0
         for p in candidates:
             try:
-                result = process_file(p, S, seen, used_outputs, cli_price=price, cli_valid=valid)
+                result = process_file(p, S, seen, used_outputs, cli_price=price, cli_valid=valid,
+                                      out_dir=out_dir, name_template=name_template)
                 if result == "ok":
                     ok += 1
                 else:

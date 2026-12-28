@@ -4,7 +4,7 @@ A free, cross-platform tool that turns MikroTik User Manager CSV exports into cl
 
 Each card has a title, subtitle, price, username, password, and three footer lines. Validity and price are picked automatically from the CSV (`Uptime Limit`) and your saved settings. Duplicate exports are skipped even when the file names differ.
 
-**by Blessed Tanaka Saunyama** — [saunyamabt.dev](https://saunyamabt.dev) · 0787869769 · saunyamajunior@gmail.com
+**by Blessed Tanaka Saunyama** - [saunyamabt.dev](https://saunyamabt.dev) | 0787869769 | saunyamajunior@gmail.com
 
 ---
 
@@ -18,7 +18,7 @@ He exports the tokens from MikroTik, drops the CSV in a folder, and gets printab
 
 There are paid apps out there, and a few Windows tools that are hard for non-technical people to use. This one stays simple: export from MikroTik, double-click, print, cut, sell. Software fixing a small, real problem like this is the whole point.
 
-The default settings are still for Skycomm Internet, Vincent's company, but that is only the starting point. The tool is generic — anyone selling prepaid internet can change the title, footer, phone, layout and prices with `--set` and make it their own.
+The default settings are still for Skycomm Internet, Vincent's company, but that is only the starting point. The tool is generic - anyone selling prepaid internet can change the title, footer, phone, layout, output folder and prices with `--set` and make it their own.
 
 ---
 
@@ -26,7 +26,7 @@ The default settings are still for Skycomm Internet, Vincent's company, but that
 
 Python 3.9+ is needed once. After that you run `vouchers` directly, without typing `python`.
 
-One package works on **Windows, macOS and Linux** — no separate builds or repos:
+One package works on **Windows, macOS and Linux** - no separate builds or repos:
 
 ```powershell
 pip install git+https://github.com/blessedsaunyama/voucher-maker.git
@@ -37,15 +37,17 @@ If `pip` is not on your PATH, use the interpreter explicitly:
 | OS | Install command |
 |---|---|
 | Windows | `py -m pip install git+https://github.com/blessedsaunyama/voucher-maker.git` |
-| macOS / Linux | `python3 -m pip install git+https://github.com/blessedsaunyama/voucher-maker.git` |
+| macOS | `python3 -m pip install git+https://github.com/blessedsaunyama/voucher-maker.git` |
+| Linux | `python3 -m pip install git+https://github.com/blessedsaunyama/voucher-maker.git` |
 
-Or in an isolated environment:
+Other ways to install:
 
 ```bash
-pipx install git+https://github.com/blessedsaunyama/voucher-maker.git
+pip install .                                                          # from a local clone
+pipx install git+https://github.com/blessedsaunyama/voucher-maker.git  # isolated environment
 ```
 
-This installs **`vouchers`** and the short alias **`tokens`** on your PATH, plus `reportlab` automatically. From any folder:
+This installs **`vouchers`** and the short alias **`tokens`** on your PATH, plus `reportlab` automatically. From **any folder**:
 
 ```powershell
 vouchers
@@ -58,54 +60,195 @@ tokens "C:\path\to\export.csv"
 
 ---
 
-## Settings (saved somewhere safe)
+## Every command and option
 
-Settings are kept in your **per-user app config folder**, out of the way of normal files so they are not accidentally deleted:
+### Generate PDFs
 
-| OS | Settings file |
-|---|---|
-| Windows | `%APPDATA%\Voucher Maker\settings.txt` |
-| macOS / Linux | `~/.config/voucher-maker/settings.txt` (`$XDG_CONFIG_HOME` if set) |
+```powershell
+vouchers                                  # all voucher CSV/HTML files in current folder
+vouchers 1g.csv                           # one specific file
+vouchers 1g.csv 3g.csv                    # several files
+vouchers --help                           # built-in help
+vouchers --about                          # author, contact and dedication
+```
 
-You do **not** need to open that file. Change settings from any folder with `--set`:
+| Flag / argument | What it does | Example |
+|---|---|---|
+| `file.csv ...` | Files to process (optional; no files = scan current folder) | `vouchers 1g.csv 3g.csv` |
+| `--price VALUE` | Override the printed price for this run | `vouchers 1g.csv --price USD0.50` |
+| `--valid TEXT` | Override the printed validity (default comes from CSV `Uptime Limit`) | `vouchers 1g.csv --valid "2 days"` |
+| `--cols N` | Cards across per page (1-12, default 4) | `vouchers --cols 4` |
+| `--rows N` | Cards down per page (1-12, default 5) | `vouchers --rows 5` |
+| `--settings PATH` | Use a different settings file for this run only | `vouchers --settings settings.txt` |
+| `--output-dir PATH`, `-o`, `--outdir` | Save all PDFs into this folder | `vouchers --output-dir "C:\Vouchers"` |
+| `--name TEMPLATE`, `-n`, `--filename` | Set the generated PDF name | `vouchers 1g.csv --name "today.pdf"` |
+| `--output PATH` | Folder or full PDF path in one flag | `vouchers 1g.csv --output "C:\Vouchers\sale.pdf"` |
 
-**Windows (PowerShell):**
+### Settings commands (work from any folder)
+
 ```powershell
 vouchers --show-settings
-vouchers --set title="Skycomm Internet"
+vouchers --settings-path
+vouchers --open-settings
+vouchers --get price_28day
+vouchers --set title="My Internet"
 vouchers --set footer_line3="+263 77 220 5606"
 vouchers --set price_28day=USD5.00
 vouchers --set cols=4 --set rows=5
-```
-**macOS / Linux:**
-```bash
-vouchers --show-settings
-vouchers --set title="Skycomm Internet" --set price_28day=USD5.00
-vouchers --set cols=4 --set rows=5
+vouchers --set output_dir="C:\Vouchers"
+vouchers --set "output_name={name}_{date}.pdf"
+vouchers --reset-settings --yes
 ```
 
-| Settings command | What it does |
+| Command | What it does |
 |---|---|
-| `--show-settings` | Print current settings, prices and the config path |
-| `--settings-path` | Print just the config path |
+| `--show-settings` | Print every setting, price and the config path |
+| `--settings-path` | Print just the settings file path |
+| `--open-settings` / `--edit-settings` | Open settings in your system editor (Notepad, TextEdit, mousepad, kate, ...) |
 | `--set key=value` | Save one or more settings (repeatable) |
-| `--get key` | Read one value, e.g. `vouchers --get price_28day` |
-| `--reset-settings --yes` | Restore defaults |
-| `--settings PATH` | Use a different settings file for one run only |
+| `--get key` | Read one value, e.g. `vouchers --get output_dir` |
+| `--reset-settings` | Ask before restoring all defaults |
+| `--reset-settings --yes` | Restore all defaults without asking |
+| `--help` / `-h` | Show built-in help |
+| `--about` | Show author, contact and dedication |
 
-If you already have a `settings.txt` in your working folder, the first `--set` run copies it into your user config so nothing is lost. Your old file is left untouched; pass `--settings settings.txt` to keep using it for a run.
+---
 
-Default prices:
+## Every setting key
 
-| Uptime | Price | Package |
-| --- | --- | --- |
-| 1 day | USD0.50 | 1GB |
-| 2 days | USD1.00 | 3GB |
-| 5 days | USD2.50 | 5GB |
-| 7 days | USD3.00 | 7GB |
-| 28 days | USD5.00 | 15GB |
+All of these can be set with `--set key=value` or edited directly in `settings.txt`.
 
-Layout: `cols x rows` cards per page (`4x5 = 20` default, `4x4 = 16`, `2x5 = 10`, `3x3 = 9`).
+| Key | Default | What it changes |
+|---|---|---|
+| `title` | `Skycomm Internet` | Big title at the top of each card |
+| `subtitle` | `Prepaid Internet Voucher` | Small line under the title |
+| `footer_line1` | `Visit sky.net to login` | First footer line |
+| `footer_line3` | `+263 77 220 5606` | Third footer line (usually phone) |
+| `username_label` | `USERNAME` | Label beside the username |
+| `password_label` | `PASSWORD` | Label beside the password |
+| `cols` | `4` | Cards across per page (1-12) |
+| `rows` | `5` | Cards down per page (1-12) |
+| `output_dir` | empty | Folder for PDFs (empty = same folder as each CSV) |
+| `output_name` | `{name}_{timestamp}.pdf` | PDF file name template (see below) |
+| `price_1day` | `USD0.50` | Price for 1-day vouchers (1G) |
+| `price_2day` | `USD1.00` | Price for 2-day vouchers (3G) |
+| `price_5day` | `USD2.50` | Price for 5-day vouchers (5G) |
+| `price_7day` | `USD3.00` | Price for 7-day vouchers (7G) |
+| `price_28day` | `USD5.00` | Price for 28-day vouchers (15G) |
+| `price_<N>day` | - | Add or change any number of days, e.g. `--set price_14day=USD4.00` |
+| `by` | `Blessed Tanaka Saunyama` | Author shown in the settings header |
+| `contact` | `saunyamabt.dev \| 0787869769` | Contact line in the settings header |
+| `email` | `saunyamajunior@gmail.com` | Email line in the settings header |
+| `author` | `Blessed Tanaka Saunyama` | PDF document author metadata |
+| `website` | `saunyamabt.dev` | Used to build `contact` when saving settings |
+| `phone` | `0787869769` | Author phone metadata (alias `phone` in `--set` means `footer_line3`) |
+
+**Handy aliases accepted by `--set` / `--get`:** `footer1` = `footer_line1`, `footer3` / `phone` = `footer_line3`, `user_label` = `username_label`, `pass_label` = `password_label`, `output_folder` / `outdir` = `output_dir`, `pdf_name` / `filename` / `name` = `output_name`, `price_28d` = `price_28day`.
+
+**Layout examples:** `cols=4 rows=5` = 20 cards/page (default), `cols=4 rows=4` = 16, `cols=2 rows=5` = 10, `cols=3 rows=3` = 9.
+
+**Price examples:**
+
+```powershell
+vouchers --set price_1day=USD0.50 --set price_2day=USD1.00
+vouchers --set price_5day=USD2.50 --set price_7day=USD3.00
+vouchers --set price_28day=USD5.00 --set price_14day=USD4.00
+```
+
+If a CSV has a validity with no matching price, the tool asks you to type the price once (or you can add `price_<days>day` to settings).
+
+---
+
+## Output folder and PDF file names
+
+By default the PDF is saved **next to the CSV file**, and its name uses the package size plus date and time so files never overwrite each other:
+
+| CSV file | Generated PDF |
+|---|---|
+| `1g.csv` | `1G_2026-12-28_143022.pdf` |
+| `2g.csv` | `2G_2026-12-28_143022.pdf` |
+| `3g.csv` | `3G_2026-12-28_143022.pdf` |
+| `5g.csv` | `5G_2026-12-28_143022.pdf` |
+| `my-pack.csv` | `my-pack_2026-12-28_143022.pdf` |
+
+Every run prints the **output folder** at the top and the **full path of each PDF** on the `OK:` line. If two files would get the same name, `_2`, `_3`, ... is added automatically.
+
+### Change the output folder
+
+```powershell
+vouchers --output-dir "C:\Users\Me\Desktop\Vouchers"     # one run
+vouchers --set output_dir="C:\Users\Me\Desktop\Vouchers"  # permanent
+vouchers --set output_dir=                                # back to "beside each CSV"
+```
+
+The folder is created automatically if it does not exist. `~` and environment variables work too, e.g. `--output-dir "%USERPROFILE%\Desktop\Vouchers"` on Windows or `--output-dir "~/vouchers"` on macOS/Linux.
+
+### Change the PDF name
+
+```powershell
+vouchers 1g.csv --name "today.pdf"                         # exact name for this run
+vouchers 1g.csv --output "C:\Vouchers\today.pdf"           # folder + name in one flag
+vouchers --set output_name="my-vouchers.pdf"               # permanent fixed name
+vouchers --set "output_name={name}_{date}.pdf"             # 1G_2026-12-28.pdf
+vouchers --set output_name="{name}_{timestamp}.pdf"        # default (date + time)
+vouchers --set output_name=                                # back to default
+```
+
+Placeholders you can use in `output_name` / `--name`:
+
+| Placeholder | Meaning | Example for `1g.csv` |
+|---|---|---|
+| `{name}` | Package size in capitals (`1G`, `2G`, `3G`, `5G`) or cleaned CSV name | `1G` |
+| `{stem}` | Cleaned CSV name as-is | `1g` |
+| `{date}` | `YYYY-MM-DD` | `2026-12-28` |
+| `{time}` | `HHMMSS` | `143022` |
+| `{timestamp}` | `YYYY-MM-DD_HHMMSS` | `2026-12-28_143022` |
+
+If you omit `.pdf`, it is added for you.
+
+---
+
+## Settings file location (Windows / macOS / Linux)
+
+Settings are kept in your **per-user app config folder**, out of the way of Desktop/Documents clutter so they are not accidentally deleted:
+
+| OS | Exact path |
+|---|---|
+| Windows | `C:\Users\<you>\AppData\Roaming\Voucher Maker\settings.txt` (short form: `%APPDATA%\Voucher Maker\settings.txt`) |
+| macOS | `~/Library/Application Support/Voucher Maker/settings.txt` (i.e. `/Users/<you>/Library/Application Support/Voucher Maker/settings.txt`) |
+| Linux | `~/.config/voucher-maker/settings.txt` (or `$XDG_CONFIG_HOME/voucher-maker/settings.txt` if set) |
+
+Run `vouchers --settings-path` on any machine to print the exact path for that computer.
+
+### Open the settings file in a text editor
+
+**Easiest (any OS):**
+```powershell
+vouchers --open-settings
+```
+This opens Notepad on Windows, TextEdit on macOS, and `xdg-open` / `mousepad` / `kate` / `gedit` / `nano` on Linux.
+
+**Windows - Notepad:**
+```powershell
+notepad "%APPDATA%\Voucher Maker\settings.txt"
+```
+
+**Linux - pick your installed editor:**
+```bash
+mousepad ~/.config/voucher-maker/settings.txt   # XFCE / MATE
+kate ~/.config/voucher-maker/settings.txt       # KDE
+gedit ~/.config/voucher-maker/settings.txt      # GNOME
+xdg-open ~/.config/voucher-maker/settings.txt   # default text editor
+nano ~/.config/voucher-maker/settings.txt       # terminal
+```
+
+**macOS - TextEdit (or default app):**
+```bash
+open -a TextEdit ~/Library/Application\ Support/Voucher\ Maker/settings.txt
+open "$(vouchers --settings-path)"
+```
+
+You do **not** have to open the file at all - `vouchers --set key=value` changes it from any folder. If you already have an old `settings.txt` in a working folder, the first `--set` copies it into your user config so nothing is lost. To use a local file for just one run: `vouchers --settings settings.txt`.
 
 ---
 
@@ -113,29 +256,13 @@ Layout: `cols x rows` cards per page (`4x5 = 20` default, `4x4 = 16`, `2x5 = 10`
 
 - Reads MikroTik exports with headers `Login,Password,Uptime Limit,...`
 - Handles the common `.CSV File.html` export name: if the file is really CSV, it renames it to `.csv`
-- Reads the validity from `Uptime Limit` (`1d`, `2d`, `28d`, etc.) and prints `Valid for 1 day`, `Valid for 2 days`, `Valid for 28 days`
+- Reads validity from `Uptime Limit` (`1d`, `2d`, `28d`, etc.) and prints `Valid for 1 day`, `Valid for 2 days`, `Valid for 28 days`
 - Picks the price from settings by number of days
-- Saves `<name>_vouchers.pdf` next to the CSV file
+- Names PDFs by package size + date/time (`1g.csv` -> `1G_2026-12-28_143022.pdf`), and shows the output folder and full path
 - **Skips duplicate files**: if two exports have the same usernames/passwords (even with different file names), only the first one is processed
 - Skips bad rows and reports errors per file instead of stopping the whole batch
 
 Running from source also works: `python tokens.py` (or `python3 -m vouchers.cli`).
-
----
-
-## Options
-
-```powershell
-vouchers --help
-vouchers --about
-vouchers                                  # all voucher exports in current folder
-vouchers file.csv --price USD5.00
-vouchers file.csv --valid "28 days"
-vouchers file.csv --cols 4 --rows 4
-vouchers --settings /path/to/settings.txt
-```
-
-If a price is not in settings, the tool asks you to type it.
 
 ---
 
@@ -145,7 +272,7 @@ If a price is not in settings, the tool asks you to type it.
 build-exe.bat
 ```
 
-This uses PyInstaller to create `dist\Voucher Maker.exe`. Put `settings.txt` beside the `.exe` if you want to edit it by hand, or run `"Voucher Maker.exe" --set price_28day=USD5.00`. The `.exe` is not committed to this repo; build it locally or grab it from Releases.
+This uses PyInstaller to create `dist\Voucher Maker.exe`. The `.exe` uses the same safe user settings folder and supports every flag above, e.g. `"Voucher Maker.exe" --set price_28day=USD5.00` or `"Voucher Maker.exe" 1g.csv --output-dir "C:\Vouchers"`. The `.exe` is not committed to this repo; build it locally or grab it from Releases.
 
 ---
 
@@ -167,7 +294,7 @@ This uses PyInstaller to create `dist\Voucher Maker.exe`. Put `settings.txt` bes
 
 This is free and open source. If you want to help make it better, add features, or adapt it for your own community, get in touch or open a pull request.
 
-**Blessed Tanaka Saunyama** · [saunyamabt.dev](https://saunyamabt.dev) · 0787869769 · saunyamajunior@gmail.com
+**Blessed Tanaka Saunyama** - [saunyamabt.dev](https://saunyamabt.dev) | 0787869769 | saunyamajunior@gmail.com
 
 ---
 
