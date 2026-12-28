@@ -1,6 +1,8 @@
 ﻿# Voucher settings (edit with Notepad)
 # Lines starting with # are comments.
 # Dedicated to Vincent Kurauvoune
+# Permanent settings live in your user config folder.
+# Change them from any folder with: vouchers --set key=value
 
 title=Skycomm Internet
 subtitle=Prepaid Internet Voucher
@@ -28,5 +30,6 @@ price_28day=USD5.00
 author=Blessed Tanaka Saunyama
 website=saunyamabt.dev
 phone=0787869769
+
 
 
