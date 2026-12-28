@@ -1,0 +1,11 @@
+﻿__pycache__/
+*.py[cod]
+*.pdf
+*.csv
+*.html
+*.htm
+build/
+dist/
+*.egg-info/
+.venv/
+.DS_Store

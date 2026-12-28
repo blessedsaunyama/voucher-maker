@@ -1,0 +1,32 @@
+﻿# Voucher settings (edit with Notepad)
+# Lines starting with # are comments.
+# Dedicated to Vincent Kurauvoune
+
+title=Skycomm Internet
+subtitle=Prepaid Internet Voucher
+footer_line1=Visit sky.net to login
+footer_line3=+263 77 220 5606
+
+# Labels printed on each card
+username_label=USERNAME
+password_label=PASSWORD
+
+# Cards per page = cols x rows
+# 4x5=20 (default), 4x4=16, 2x5=10, 3x3=9
+cols=4
+rows=5
+
+# Price by validity days
+# The CSV "Uptime Limit" column (1d, 2d, 28d) picks the price.
+price_1day=USD0.50
+price_2day=USD1.00
+price_5day=USD2.50
+price_7day=USD3.00
+price_28day=USD5.00
+
+# Author
+author=Blessed Tanaka Saunyama
+website=saunyamabt.dev
+phone=0787869769
+
+
