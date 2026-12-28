@@ -56,7 +56,14 @@ vouchers /path/to/export.csv --price USD5.00
 tokens "C:\path\to\export.csv"
 ```
 
-> On Windows, if a new terminal still says `vouchers` is not found, add your Python user Scripts folder to PATH: `py -c "import sysconfig; print(sysconfig.get_path('scripts'))"`.
+> **Windows: `vouchers` not recognised in a new terminal?**  
+> pip installs `vouchers.exe` into a Python Scripts folder that is not always on PATH. Run this once in PowerShell (no admin needed), then open a new terminal:
+> ```powershell
+> $p = py -c "import sysconfig; print(sysconfig.get_path('scripts'))"; $u = [Environment]::GetEnvironmentVariable('Path','User'); if ($u -notlike "*$p*") { [Environment]::SetEnvironmentVariable('Path', $u.TrimEnd(';') + ';' + $p, 'User'); "Added to PATH: $p" }
+> ```
+> Or simply use **`Voucher Maker.exe`** below - no Python, no PATH setup.
+
+> **macOS / Linux:** if `vouchers` is not found, run `python3 -m pip install --user git+https://github.com/blessedsaunyama/voucher-maker.git` and add `~/.local/bin` to PATH, or use `python3 -m vouchers.cli` directly.
 
 ---
 
