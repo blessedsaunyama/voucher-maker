@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "skycomm-vouchers"
+version = "0.2.0"
+description = "Printable voucher cards from MikroTik CSV exports"
+readme = "README.md"
+requires-python = ">=3.9"
+authors = [{name = "Blessed Tanaka Saunyama", email = "sauyamajunior@gmail.com"}]
+dependencies = ["reportlab>=4.0"]
+
+[project.scripts]
+vouchers = "vouchers.cli:main"
+tokens = "vouchers.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/blessedsaunyama/skycomm-vouchers"
+Website = "https://saunyamabt.dev"
+
+[tool.setuptools]
+packages = ["vouchers"]
