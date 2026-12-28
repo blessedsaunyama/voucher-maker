@@ -1,10 +1,10 @@
-﻿# Skycomm Vouchers (`vouchers` / `tokens`)
+# Voucher Maker (`vouchers` / `tokens`)
 
 A free, cross-platform tool that turns MikroTik User Manager CSV exports into clean, ready-to-cut prepaid internet voucher PDFs. Runs on **Windows, macOS and Linux** from anywhere once installed.
 
 Each card has a title, subtitle, price, username, password, and three footer lines. Validity and price are picked automatically from the CSV (`Uptime Limit`) and your saved settings. Duplicate exports are skipped even when the file names differ.
 
-**by Blessed Tanaka Saunyama** — [saunyamabt.dev](https://saunyamabt.dev) · 0787869769 · sauyamajunior@gmail.com
+**by Blessed Tanaka Saunyama** — [saunyamabt.dev](https://saunyamabt.dev) · 0787869769 · saunyamajunior@gmail.com
 
 ---
 
@@ -18,6 +18,8 @@ He exports the tokens from MikroTik, drops the CSV in a folder, and gets printab
 
 There are paid apps out there, and a few Windows tools that are hard for non-technical people to use. This one stays simple: export from MikroTik, double-click, print, cut, sell. Software fixing a small, real problem like this is the whole point.
 
+The default settings are still for Skycomm Internet, Vincent's company, but that is only the starting point. The tool is generic — anyone selling prepaid internet can change the title, footer, phone, layout and prices with `--set` and make it their own.
+
 ---
 
 ## Install
@@ -27,20 +29,20 @@ Python 3.9+ is needed once. After that you run `vouchers` directly, without typi
 One package works on **Windows, macOS and Linux** — no separate builds or repos:
 
 ```powershell
-pip install git+https://github.com/blessedsaunyama/skycomm-vouchers.git
+pip install git+https://github.com/blessedsaunyama/voucher-maker.git
 ```
 
 If `pip` is not on your PATH, use the interpreter explicitly:
 
 | OS | Install command |
 |---|---|
-| Windows | `py -m pip install git+https://github.com/blessedsaunyama/skycomm-vouchers.git` |
-| macOS / Linux | `python3 -m pip install git+https://github.com/blessedsaunyama/skycomm-vouchers.git` |
+| Windows | `py -m pip install git+https://github.com/blessedsaunyama/voucher-maker.git` |
+| macOS / Linux | `python3 -m pip install git+https://github.com/blessedsaunyama/voucher-maker.git` |
 
 Or in an isolated environment:
 
 ```bash
-pipx install git+https://github.com/blessedsaunyama/skycomm-vouchers.git
+pipx install git+https://github.com/blessedsaunyama/voucher-maker.git
 ```
 
 This installs **`vouchers`** and the short alias **`tokens`** on your PATH, plus `reportlab` automatically. From any folder:
@@ -62,8 +64,8 @@ Settings are kept in your **per-user app config folder**, out of the way of norm
 
 | OS | Settings file |
 |---|---|
-| Windows | `%APPDATA%\Skycomm Vouchers\settings.txt` |
-| macOS / Linux | `~/.config/skycomm-vouchers/settings.txt` (`$XDG_CONFIG_HOME` if set) |
+| Windows | `%APPDATA%\Voucher Maker\settings.txt` |
+| macOS / Linux | `~/.config/voucher-maker/settings.txt` (`$XDG_CONFIG_HOME` if set) |
 
 You do **not** need to open that file. Change settings from any folder with `--set`:
 
@@ -143,7 +145,7 @@ If a price is not in settings, the tool asks you to type it.
 build-exe.bat
 ```
 
-This uses PyInstaller to create `dist\Skycomm Vouchers.exe`. Put `settings.txt` beside the `.exe` if you want to edit it by hand, or run `"Skycomm Vouchers.exe" --set price_28day=USD5.00`. The `.exe` is not committed to this repo; build it locally or grab it from Releases.
+This uses PyInstaller to create `dist\Voucher Maker.exe`. Put `settings.txt` beside the `.exe` if you want to edit it by hand, or run `"Voucher Maker.exe" --set price_28day=USD5.00`. The `.exe` is not committed to this repo; build it locally or grab it from Releases.
 
 ---
 
@@ -165,7 +167,7 @@ This uses PyInstaller to create `dist\Skycomm Vouchers.exe`. Put `settings.txt` 
 
 This is free and open source. If you want to help make it better, add features, or adapt it for your own community, get in touch or open a pull request.
 
-**Blessed Tanaka Saunyama** · [saunyamabt.dev](https://saunyamabt.dev) · 0787869769 · sauyamajunior@gmail.com
+**Blessed Tanaka Saunyama** · [saunyamabt.dev](https://saunyamabt.dev) · 0787869769 · saunyamajunior@gmail.com
 
 ---
 

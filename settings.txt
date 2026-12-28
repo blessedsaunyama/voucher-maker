@@ -1,4 +1,4 @@
-﻿# Voucher settings (edit with Notepad)
+# Voucher settings (edit with Notepad)
 # Lines starting with # are comments.
 # Dedicated to Vincent Kurauvoune
 # Permanent settings live in your user config folder.

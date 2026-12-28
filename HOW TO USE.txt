@@ -1,6 +1,6 @@
-﻿HOW TO USE - Skycomm Vouchers
+HOW TO USE - Voucher Maker
 by Blessed Tanaka Saunyama | dedicated to Vincent Kurauvoune
-saunyamabt.dev | 0787869769 | sauyamajunior@gmail.com
+saunyamabt.dev | 0787869769 | saunyamajunior@gmail.com
 ===========================================================
 
 NEEDS: Python 3.9 or newer (only for the script/install method).
@@ -9,16 +9,16 @@ The .exe needs no Python at all.
 
 INSTALL ONCE, RUN FROM ANYWHERE
   Windows (PowerShell):
-    py -m pip install git+https://github.com/blessedsaunyama/skycomm-vouchers.git
+    py -m pip install git+https://github.com/blessedsaunyama/voucher-maker.git
   macOS / Linux:
-    python3 -m pip install git+https://github.com/blessedsaunyama/skycomm-vouchers.git
+    python3 -m pip install git+https://github.com/blessedsaunyama/voucher-maker.git
 
   Then from any folder:  vouchers
                          vouchers "C:\path\to\export.csv"
 
 WINDOWS DOUBLE-CLICK (no install needed)
   1. Put your MikroTik CSV export in this folder.
-  2. Double-click make.bat, or run "Skycomm Vouchers.exe".
+  2. Double-click make.bat, or run "Voucher Maker.exe".
   3. A window opens and prints progress. Press Enter at the end.
 
 LINUX / MAC
@@ -31,8 +31,8 @@ MULTIPLE FILES
 
 CHANGE SETTINGS WITHOUT OPENING A TEXT FILE
   Your settings are saved in a safe user folder:
-    Windows:  %APPDATA%\Skycomm Vouchers\settings.txt
-    Mac/Linux: ~/.config/skycomm-vouchers/settings.txt
+    Windows:  %APPDATA%\Voucher Maker\settings.txt
+    Mac/Linux: ~/.config/voucher-maker/settings.txt
 
   Examples (work from any folder):
     vouchers --show-settings

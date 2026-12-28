@@ -3,7 +3,7 @@ set VOUCHERS_PAUSE=1
 cd /d "%~dp0"
 echo.
 echo ======================================
-echo   Skycomm Vouchers
+echo   Voucher Maker
 echo   by Blessed Tanaka Saunyama
 echo   dedicated to Vincent Kurauvoune
 echo   saunyamabt.dev ^| 0787869769
