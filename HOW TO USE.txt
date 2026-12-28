@@ -5,7 +5,9 @@ saunyamabt.dev | 0787869769 | saunyamajunior@gmail.com
 
 NEEDS: Python 3.9 or newer (only for the script/install method).
 Windows: tick "Add Python to PATH" when installing.
-The .exe needs no Python at all.
+Also needs Git (https://git-scm.com/downloads) for the git+https install,
+and internet once to download from GitHub and ReportLab.
+The .exe needs NO Python, NO Git, NO internet at all.
 
 INSTALL ONCE, RUN FROM ANYWHERE
   Windows (PowerShell):
@@ -16,10 +18,69 @@ INSTALL ONCE, RUN FROM ANYWHERE
   Then from any folder:  vouchers
                          vouchers "C:\path\to\export.csv"
 
+  Does it work from an external SSD / USB drive / any folder?
+    YES. The folder where you open the terminal does not matter. The install
+    goes into THAT COMPUTER's Python, not into the folder you are standing in.
+    You can paste the install command in C:\, Documents, an external SSD or a
+    USB drive. After installing, "vouchers" works from any folder on that PC.
+    Your CSV files can also be on the external drive, e.g.:
+      vouchers "E:\exports\1g.csv"
+
   If Windows says 'vouchers' is not recognised in a new terminal, run this
   once in PowerShell and open a new terminal (no admin needed):
     $p = py -c "import sysconfig; print(sysconfig.get_path('scripts'))"; $u = [Environment]::GetEnvironmentVariable('Path','User'); if ($u -notlike "*$p*") { [Environment]::SetEnvironmentVariable('Path', $u.TrimEnd(';') + ';' + $p, 'User'); "Added to PATH: $p" }
   Or just use "Voucher Maker.exe" - no Python or PATH setup needed.
+
+COMMON INSTALL ERRORS AND FIXES
+  'py' / 'python' / 'pip' is not recognized
+    -> Install Python 3.9+ from https://www.python.org/downloads/
+       Tick "Add Python to PATH", then open a NEW terminal.
+       Or just use "Voucher Maker.exe".
+
+  'git' is not recognized / could not clone / unable to access GitHub
+    -> Install Git from https://git-scm.com/downloads and check your internet.
+       Offline option: copy the project folder and run: pip install .
+
+  WARNING: scripts installed in ... which is not on PATH
+  'vouchers' is not recognized (but it says Successfully installed)
+    -> The install WORKED. Run the one-line PATH fix above, then open a new
+       terminal. Or run: py -m vouchers.cli
+
+  Permission denied / Access is denied / WinError 5
+    -> Add --user:
+       py -m pip install --user git+https://github.com/blessedsaunyama/voucher-maker.git
+
+  externally-managed-environment (macOS / Linux)
+    -> Use: pipx install git+https://github.com/blessedsaunyama/voucher-maker.git
+       Or create a venv: python3 -m venv venv; source venv/bin/activate; pip install git+...
+
+  Red text / "Exited with code 1" but "Successfully installed voucher-maker"
+    -> That was only a warning on stderr. The install succeeded.
+
+  To save your exact error so you can share it, run in PowerShell:
+    py -m pip install git+https://github.com/blessedsaunyama/voucher-maker.git > install-log.txt 2>&1
+  Then paste the contents of install-log.txt.
+
+  Want to test installing it yourself? Safe to do:
+    py -m pip uninstall -y voucher-maker
+    py -m pip install git+https://github.com/blessedsaunyama/voucher-maker.git
+    vouchers --about
+  Your settings and PDFs stay untouched.
+
+HOW TO UNINSTALL
+  Windows:     py -m pip uninstall voucher-maker
+               (or without questions: py -m pip uninstall -y voucher-maker)
+  macOS/Linux: python3 -m pip uninstall voucher-maker
+  pipx:        pipx uninstall voucher-maker
+  .exe / unzipped script: just delete the file or folder - no uninstaller.
+
+  Optional: delete your saved settings too (otherwise they stay for next time):
+    Windows:  Remove-Item -Recurse "$env:APPDATA\Voucher Maker"
+    macOS:    rm -rf ~/Library/Application\ Support/Voucher\ Maker
+    Linux:    rm -rf ~/.config/voucher-maker
+
+  Check it is gone:  vouchers --about   (should say not recognised)
+  Your CSV files and generated PDFs are never deleted.
 
 WINDOWS DOUBLE-CLICK (no install needed)
   1. Put your MikroTik CSV export in this folder.

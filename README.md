@@ -65,6 +65,48 @@ tokens "C:\path\to\export.csv"
 
 > **macOS / Linux:** if `vouchers` is not found, run `python3 -m pip install --user git+https://github.com/blessedsaunyama/voucher-maker.git` and add `~/.local/bin` to PATH, or use `python3 -m vouchers.cli` directly.
 
+### Does it work from any folder or an external drive (SSD / USB)?
+
+**Yes.** The folder where you open the terminal does not matter. `pip install git+https://...` downloads the source from GitHub into a temporary folder and installs the program into **that computer's Python** (`site-packages` and `Scripts`), not into the folder you are standing in. You can run the command from `C:\`, from Documents, from an external SSD, or from a USB stick - as long as that PC has:
+
+1. **Python 3.9+ with pip** (tick "Add Python to PATH" on Windows)
+2. **Git** installed (needed for the `git+https://` URL on Windows: https://git-scm.com/downloads)
+3. **Internet once** to download from GitHub and ReportLab
+
+After installing, `vouchers` works from **any folder on that PC**, including external drives. CSV files can also be on an external drive - pass the path, e.g. `vouchers "E:\exports\1g.csv"`. `make.bat` and `Voucher Maker.exe` also work from an external drive; the `.exe` needs no Python, Git or internet at all.
+
+So yes: anyone on any PC can copy-paste the install command from this README and it works. If it fails on a fresh PC, it is almost always one of the setup items above (see troubleshooting below).
+
+### Troubleshooting install errors
+
+| What the terminal says | What it means | Fix |
+|---|---|---|
+| `'py' is not recognized` / `'python' is not recognized` | Python is not installed or not on PATH | Install Python 3.9+ from https://www.python.org/downloads/ and tick **Add python.exe to PATH**, then open a new terminal. Or use `Voucher Maker.exe` (no Python needed). |
+| `'pip' is not recognized` | pip missing from PATH | Use `py -m pip ...` (Windows) or `python3 -m pip ...` (macOS/Linux). |
+| `'git' is not recognized` / `unable to access ...` / `Could not clone` | Git missing, no internet, or firewall/proxy blocking GitHub | Install Git from https://git-scm.com/downloads and check internet. Offline alternative: copy this repo folder and run `pip install .` inside it. |
+| `WARNING: The scripts vouchers.exe and tokens.exe are installed in ... which is not on PATH` / `'vouchers' is not recognized` | Install succeeded, only the command is not on PATH | Run the one-line PATH fix above and open a new terminal. Or run `py -m vouchers.cli` / `"Voucher Maker.exe"`. |
+| `Permission denied` / `WinError 5` / `Access is denied` | No permission to write into system Python | Add `--user`: `py -m pip install --user git+https://github.com/blessedsaunyama/voucher-maker.git`. |
+| `externally-managed-environment` | macOS/Linux system Python is protected | Use `pipx install git+https://github.com/blessedsaunyama/voucher-maker.git`, or create a venv: `python3 -m venv venv; source venv/bin/activate; pip install git+...`. |
+| Red text ending in `Exited with code 1` but `Successfully installed voucher-maker` | A warning on stderr (often the PATH warning); the install actually worked | Check for `Successfully installed` - if present, it worked. Run the PATH fix if needed. |
+
+**To capture your exact error for help**, run in PowerShell:
+
+```powershell
+py -m pip install git+https://github.com/blessedsaunyama/voucher-maker.git > install-log.txt 2>&1
+```
+
+Then paste the contents of `install-log.txt` here.
+
+**Want to test installing it yourself?** It is safe:
+
+```powershell
+py -m pip uninstall -y voucher-maker
+py -m pip install git+https://github.com/blessedsaunyama/voucher-maker.git
+vouchers --about
+```
+
+Your saved settings and PDFs are untouched by uninstalling.
+
 ---
 
 ## Every command and option
@@ -280,6 +322,38 @@ build-exe.bat
 ```
 
 This uses PyInstaller to create `dist\Voucher Maker.exe`. The `.exe` uses the same safe user settings folder and supports every flag above, e.g. `"Voucher Maker.exe" --set price_28day=USD5.00` or `"Voucher Maker.exe" 1g.csv --output-dir "C:\Vouchers"`. The `.exe` is not committed to this repo; build it locally or grab it from Releases.
+
+---
+
+## Uninstall
+
+**Windows (installed with pip):**
+```powershell
+py -m pip uninstall voucher-maker
+```
+Type `y` when asked. To remove without asking: `py -m pip uninstall -y voucher-maker`.
+
+**macOS / Linux (installed with pip):**
+```bash
+python3 -m pip uninstall voucher-maker
+```
+
+**If installed with pipx:**
+```bash
+pipx uninstall voucher-maker
+```
+
+**If you used `Voucher Maker.exe` or `make.bat` / `tokens.py` without installing:** just delete the `.exe` or the script folder - there is no installer to undo.
+
+**Optional - remove saved settings too** (otherwise they stay for next time you install):
+
+| OS | Command |
+|---|---|
+| Windows | `Remove-Item -Recurse "$env:APPDATA\Voucher Maker"` (PowerShell) |
+| macOS | `rm -rf ~/Library/Application\ Support/Voucher\ Maker` |
+| Linux | `rm -rf ~/.config/voucher-maker` |
+
+Check it is gone with `vouchers --about` (should say not recognised) or `py -m pip show voucher-maker` (should say not found). Your generated PDFs and CSV files are never removed.
 
 ---
 
