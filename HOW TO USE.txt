@@ -1,28 +1,47 @@
 ﻿HOW TO USE - Skycomm Vouchers
-by Blessed Tanaka Saunyama
+by Blessed Tanaka Saunyama | dedicated to Vincent Kurauvoune
 saunyamabt.dev | 0787869769 | sauyamajunior@gmail.com
-======================================================
+===========================================================
 
-NEEDS: Python 3.9 or newer.
+NEEDS: Python 3.9 or newer (only for the script/install method).
 Windows: tick "Add Python to PATH" when installing.
-Internet is needed the first time only, to install ReportLab.
+The .exe needs no Python at all.
 
-WINDOWS (easiest)
+INSTALL ONCE, RUN FROM ANYWHERE
+  Windows (PowerShell):
+    py -m pip install git+https://github.com/blessedsaunyama/skycomm-vouchers.git
+  macOS / Linux:
+    python3 -m pip install git+https://github.com/blessedsaunyama/skycomm-vouchers.git
+
+  Then from any folder:  vouchers
+                         vouchers "C:\path\to\export.csv"
+
+WINDOWS DOUBLE-CLICK (no install needed)
   1. Put your MikroTik CSV export in this folder.
-  2. Double-click make.bat.
+  2. Double-click make.bat, or run "Skycomm Vouchers.exe".
   3. A window opens and prints progress. Press Enter at the end.
 
 LINUX / MAC
-  1. Put your MikroTik CSV export in this folder.
-  2. Run: ./make.sh
+  ./make.sh
 
 MULTIPLE FILES
   It makes one PDF for each different CSV file.
   Files with the same vouchers are skipped, even if the file names differ.
   A file named "something.CSV File.html" that is really CSV is renamed to .csv.
 
-CHANGE PRICES, TITLE, PHONE, LAYOUT
-  Open settings.txt with Notepad, edit, save, run again.
+CHANGE SETTINGS WITHOUT OPENING A TEXT FILE
+  Your settings are saved in a safe user folder:
+    Windows:  %APPDATA%\Skycomm Vouchers\settings.txt
+    Mac/Linux: ~/.config/skycomm-vouchers/settings.txt
+
+  Examples (work from any folder):
+    vouchers --show-settings
+    vouchers --set title="Skycomm Internet"
+    vouchers --set footer_line3="+263 77 220 5606"
+    vouchers --set price_28day=USD5.00
+    vouchers --set cols=4 --set rows=5
+    vouchers --get price_28day
+    vouchers --reset-settings --yes
 
   Layout examples:
     cols=4 rows=5  -> 20 cards per page
@@ -30,14 +49,11 @@ CHANGE PRICES, TITLE, PHONE, LAYOUT
     cols=2 rows=5  -> 10 cards per page
     cols=3 rows=3  -> 9 cards per page
 
-  Prices by days:
+  Default prices by days:
     price_1day=USD0.50
     price_2day=USD1.00
     price_5day=USD2.50
     price_7day=USD3.00
     price_28day=USD5.00
 
-RUN FROM ANYWHERE (optional)
-  In a terminal in this folder: pip install .
-  Then from any folder: vouchers  or  vouchers "C:\path\to\file.csv"
-
+Want to help improve it? Get in touch or open a pull request.
