@@ -733,7 +733,9 @@ def download_url_to_temp(url):
     if not name.lower().endswith((".csv", ".html", ".htm")):
         name += ".csv"
     name = re.sub(r"[^A-Za-z0-9._-]", "_", name)
-    target = Path(gettempdir()) / f"voucher-maker-{os.getpid()}-{name}"
+    tmp_dir = Path(gettempdir()) / f"voucher-maker-{os.getpid()}"
+    tmp_dir.mkdir(parents=True, exist_ok=True)
+    target = tmp_dir / name
     req = Request(url, headers={"User-Agent": f"voucher-maker/{current_version()}"})
     with urlopen(req, timeout=15) as resp:
         data = resp.read()
