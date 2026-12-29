@@ -179,6 +179,29 @@ HOW TO UNINSTALL
   Check it is gone:  vouchers --about   (should say not recognised)
   Your CSV files and generated PDFs are never deleted.
 
+UPDATING THE APP
+  There is no automatic updater - the tool never goes online when you run it.
+  To update, just paste the SAME one-line install command for your OS again
+  (from the INSTALL section above). It fetches the latest version from GitHub,
+  keeps PATH correct, and verifies with "vouchers --about".
+
+  Force a clean upgrade (optional):
+    Windows:      py -m pip install --user --no-warn-script-location --upgrade --force-reinstall git+https://github.com/blessedsaunyama/voucher-maker.git
+    macOS/Linux:  pipx install --force git+https://github.com/blessedsaunyama/voucher-maker.git
+    (venv):       "$HOME/.local/share/voucher-maker/bin/pip" install --upgrade --force-reinstall git+https://github.com/blessedsaunyama/voucher-maker.git
+    (plain pip):  python3 -m pip install --user --upgrade --force-reinstall git+https://github.com/blessedsaunyama/voucher-maker.git
+
+  .exe / make.bat / tokens.py: replace the .exe (or run build-exe.bat), or
+  copy the updated script files over your folder.
+
+  Check your version:
+    Windows / plain pip:  py -m pip show voucher-maker
+    pipx:                 pipx show voucher-maker
+
+  IMPORTANT: your settings and PDFs are NEVER lost on update. Settings live in
+  your safe user config folder, outside the installed package. Only run
+  "vouchers --reset-settings --yes" if you deliberately want defaults back.
+
 WINDOWS DOUBLE-CLICK (no install needed)
   1. Put your MikroTik CSV export in this folder.
   2. Double-click make.bat, or run "Voucher Maker.exe".

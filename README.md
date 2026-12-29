@@ -452,6 +452,37 @@ Check it is gone with `vouchers --about` (should say not recognised) or `py -m p
 
 ---
 
+## Updates
+
+There is **no built-in auto-updater** - Voucher Maker stays small and never contacts the internet when you run it. To update, simply re-run the install command for your OS; it fetches the latest code from GitHub (and any new dependencies) into the same user installation.
+
+**Windows (easiest - paste the same one-line install command from [Install](#install)):** it upgrades the package, re-checks PATH (safe to repeat), and verifies with `vouchers --about`. Or force a clean upgrade:
+
+```powershell
+py -m pip install --user --no-warn-script-location --upgrade --force-reinstall git+https://github.com/blessedsaunyama/voucher-maker.git
+```
+
+**macOS / Linux (pipx install):** `pipx install --force git+https://github.com/blessedsaunyama/voucher-maker.git` (or `pipx reinstall voucher-maker`).
+
+**macOS / Linux (venv install):** `"$HOME/.local/share/voucher-maker/bin/pip" install --upgrade --force-reinstall git+https://github.com/blessedsaunyama/voucher-maker.git`
+
+**macOS / Linux (plain `--user` pip install):** `python3 -m pip install --user --upgrade --force-reinstall git+https://github.com/blessedsaunyama/voucher-maker.git`
+
+**`Voucher Maker.exe` / `make.bat` / `tokens.py` (no pip install):** replace the `.exe` with the new one (or run `build-exe.bat`), or copy the updated files over your folder.
+
+**Check what version you have:**
+
+| Install method | Command |
+|---|---|
+| Windows / plain pip | `py -m pip show voucher-maker` (or `python3 -m pip show voucher-maker`) |
+| pipx | `pipx show voucher-maker` |
+
+The current version is `0.3.0` (in `pyproject.toml`). There is no `vouchers --version` flag yet.
+
+**Your settings and PDFs are always preserved** by updates: settings live in your per-user config folder (not inside the installed package), so `--set` customisations, prices, layout and output folder survive uninstall/reinstall. Generated PDFs and CSVs are never touched. If you ever want to start fresh, use `vouchers --reset-settings --yes` (not needed for an update).
+
+---
+
 ## Files in this repo
 
 | File | What it is |
