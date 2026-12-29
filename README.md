@@ -84,7 +84,7 @@ So yes: anyone on any PC can copy-paste the install command from this README and
 | `'py' is not recognized` / `'python' is not recognized` | Python is not installed or not on PATH | Install Python 3.9+ from https://www.python.org/downloads/ and tick **Add python.exe to PATH**, then open a new terminal. Or use `Voucher Maker.exe` (no Python needed). |
 | `'pip' is not recognized` | pip missing from PATH | Use `py -m pip ...` (Windows) or `python3 -m pip ...` (macOS/Linux). |
 | `'git' is not recognized` / `unable to access ...` / `Could not clone` | Git missing, no internet, or firewall/proxy blocking GitHub | Install Git from https://git-scm.com/downloads and check internet. Offline alternative: copy this repo folder and run `pip install .` inside it. |
-| `WARNING: The scripts vouchers.exe and tokens.exe are installed in ... which is not on PATH` / `'vouchers' is not recognized` | Install succeeded, only the command is not on PATH | Run the one-line PATH fix above and open a new terminal. Or run `py -m vouchers.cli` / `"Voucher Maker.exe"`. |
+| `WARNING: The scripts vouchers.exe and tokens.exe are installed in ... which is not on PATH` / `'vouchers' is not recognized` | Install succeeded, only the command is not on PATH. PATH is **per Windows user account** - fixing it for one account does not fix it for another. | Run the one-line PATH fix above **while logged in as that user**, then open a new terminal. Immediate check without PATH: `py -m vouchers.cli --about`. Or use `"Voucher Maker.exe"`. |
 | `Permission denied` / `WinError 5` / `Access is denied` | No permission to write into system Python | Add `--user`: `py -m pip install --user git+https://github.com/blessedsaunyama/voucher-maker.git`. |
 | `externally-managed-environment` | macOS/Linux system Python is protected | Use `pipx install git+https://github.com/blessedsaunyama/voucher-maker.git`, or create a venv: `python3 -m venv venv; source venv/bin/activate; pip install git+...`. |
 | Red text ending in `Exited with code 1` but `Successfully installed voucher-maker` | A warning on stderr (often the PATH warning); the install actually worked | Check for `Successfully installed` - if present, it worked. Run the PATH fix if needed. |
@@ -106,10 +106,16 @@ Then paste the contents of `install-log.txt` here.
 ```powershell
 py -m pip uninstall -y voucher-maker
 py -m pip install git+https://github.com/blessedsaunyama/voucher-maker.git
-vouchers --about
+py -m vouchers.cli --about      # works immediately, even before fixing PATH
 ```
 
-Your saved settings and PDFs are untouched by uninstalling.
+Wait for `Successfully installed voucher-maker-0.3.0`, then run the PATH fix above and open a new terminal for `vouchers --about`. If the install seems stuck or incomplete, force a clean reinstall:
+
+```powershell
+py -m pip install --user --force-reinstall git+https://github.com/blessedsaunyama/voucher-maker.git
+```
+
+Your saved settings and PDFs are untouched by uninstalling or reinstalling.
 
 ---
 

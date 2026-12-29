@@ -26,6 +26,12 @@ INSTALL ONCE, RUN FROM ANYWHERE
     Your CSV files can also be on the external drive, e.g.:
       vouchers "E:\exports\1g.csv"
 
+  PATH is PER WINDOWS USER ACCOUNT: fixing it on one account does not fix
+  it on another. Run the fix below while logged in as the user who will use
+  the tool. To check if the package installed at all (works without PATH):
+    py -m pip show voucher-maker
+    py -m vouchers.cli --about
+
   If Windows says 'vouchers' is not recognised in a new terminal, run this
   once in PowerShell and open a new terminal (no admin needed):
     $p = py -c "import sysconfig; print(sysconfig.get_path('scripts'))"; $u = [Environment]::GetEnvironmentVariable('Path','User'); if ($u -notlike "*$p*") { [Environment]::SetEnvironmentVariable('Path', $u.TrimEnd(';') + ';' + $p, 'User'); "Added to PATH: $p" }
@@ -76,7 +82,10 @@ COMMON INSTALL ERRORS AND FIXES
   Want to test installing it yourself? Safe to do:
     py -m pip uninstall -y voucher-maker
     py -m pip install git+https://github.com/blessedsaunyama/voucher-maker.git
-    vouchers --about
+    py -m vouchers.cli --about
+  WAIT for "Successfully installed voucher-maker-0.3.0" before testing.
+  If it seems incomplete, force a clean reinstall:
+    py -m pip install --user --force-reinstall git+https://github.com/blessedsaunyama/voucher-maker.git
   Your settings and PDFs stay untouched.
 
 HOW TO UNINSTALL
