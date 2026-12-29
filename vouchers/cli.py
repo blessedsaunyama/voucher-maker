@@ -881,7 +881,7 @@ def print_help(program):
 
 def main(argv=None):
     argv = list(sys.argv[1:] if argv is None else argv)
-    program = "vouchers" if IS_INSTALLED else ("Voucher Maker.exe" if getattr(sys, "frozen", False) else "tokens.py")
+    program = "vouchers" if IS_INSTALLED else ("VoucherMaker.exe" if getattr(sys, "frozen", False) else "tokens.py")
 
     if "-h" in argv or "--help" in argv:
         print_help(program)

@@ -105,7 +105,7 @@ Verified from a clean uninstall on a different folder and on a separate Windows 
 
 **Problem.** Not every user has Python, Git, or permission to install packages. Vincent needed something that works by double-clicking.
 
-**Solution.** `make.bat` / `make.sh` launch the standalone script, and `build-exe.bat` uses PyInstaller to produce `Voucher Maker.exe`. The `.exe` shares the exact same engine, settings folder and flags, but requires no Python, Git, internet or PATH setup. The repo was deliberately named **`voucher-maker`** (generic) and kept clean so anyone can install from GitHub with one command or grab the `.exe` from Releases.
+**Solution.** `make.bat` / `make.sh` launch the standalone script, and `build-exe.bat` uses PyInstaller to produce `VoucherMaker.exe`. The `.exe` shares the exact same engine, settings folder and flags, but requires no Python, Git, internet or PATH setup. The repo was deliberately named **`voucher-maker`** (generic) and kept clean so anyone can install from GitHub with one command or grab the `.exe` from Releases.
 
 ---
 

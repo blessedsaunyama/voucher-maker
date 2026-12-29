@@ -52,7 +52,7 @@ vouchers --about
 
 When you see `Voucher Maker by Blessed Tanaka Saunyama ... | Dedicated to Vincent Kurauvoune`, you are done - `vouchers` works right there and in every new terminal. No admin needed. It adds **both** possible Python Scripts folders (`nt_user` and normal) because Windows pip may install into either one depending on how Python was set up, and `--no-warn-script-location` hides the misleading "not on PATH" warning pip prints before the fix runs. **PATH is per Windows user account** - run this while logged in as the person who will use the tool.
 
-> Already installed but `vouchers` is not recognised? Re-run the Windows block above (safe to repeat; it only adds missing folders). Check the install without PATH: `py -m pip show voucher-maker` and `py -m vouchers.cli --about`. Or use **`Voucher Maker.exe`** below - no Python, Git or PATH setup.
+> Already installed but `vouchers` is not recognised? Re-run the Windows block above (safe to repeat; it only adds missing folders). Check the install without PATH: `py -m pip show voucher-maker` and `py -m vouchers.cli --about`. Or use **`VoucherMaker.exe`** below - no Python, Git or PATH setup.
 
 ### macOS - one line or line by line
 
@@ -155,7 +155,7 @@ tokens "C:\path\to\export.csv"
 2. **Git** installed (https://git-scm.com/downloads on Windows; `apt`/`pacman`/`dnf`/`brew` elsewhere) - needed for the `git+https://` URL
 3. **Internet once** to download from GitHub and ReportLab
 
-After installing, `vouchers` works from **any folder on that PC**, including external drives. CSV files can also be on an external drive - pass the path, e.g. `vouchers "E:\exports\1g.csv"` or `vouchers /media/usb/exports/1g.csv`. `make.bat` and `Voucher Maker.exe` also work from an external drive; the `.exe` needs no Python, Git or internet at all.
+After installing, `vouchers` works from **any folder on that PC**, including external drives. CSV files can also be on an external drive - pass the path, e.g. `vouchers "E:\exports\1g.csv"` or `vouchers /media/usb/exports/1g.csv`. `make.bat` and `VoucherMaker.exe` also work from an external drive; the `.exe` needs no Python, Git or internet at all.
 
 So yes: anyone on any Windows/macOS/Linux PC can copy-paste the command from this README and it works. If it fails on a fresh PC, it is almost always one of the setup items above (see troubleshooting below).
 
@@ -163,10 +163,10 @@ So yes: anyone on any Windows/macOS/Linux PC can copy-paste the command from thi
 
 | What the terminal says | What it means | Fix |
 |---|---|---|
-| `'py' is not recognized` / `'python' is not recognized` | Python is not installed or not on PATH | Install Python 3.9+ from https://www.python.org/downloads/ and tick **Add python.exe to PATH**, then open a new terminal. Or use `Voucher Maker.exe` (no Python needed). |
+| `'py' is not recognized` / `'python' is not recognized` | Python is not installed or not on PATH | Install Python 3.9+ from https://www.python.org/downloads/ and tick **Add python.exe to PATH**, then open a new terminal. Or use `VoucherMaker.exe` (no Python needed). |
 | `'pip' is not recognized` | pip missing from PATH | Use `py -m pip ...` (Windows) or `python3 -m pip ...` (macOS/Linux). |
 | `'git' is not recognized` / `unable to access ...` / `Could not clone` | Git missing, no internet, or firewall/proxy blocking GitHub | Install Git (https://git-scm.com/downloads on Windows; distro package manager on Linux; `brew install git` on macOS) and check internet. Offline alternative: copy this repo folder and run `pip install .` inside it. |
-| `WARNING: The scripts vouchers.exe and tokens.exe are installed in ... which is not on PATH` / `'vouchers' is not recognized` (Windows) | Install succeeded, only the command is not on PATH. PATH is **per Windows user account** - fixing it for one account does not fix it for another. The warning prints the exact folder pip used. | Run the one-line Windows command above **while logged in as that user** (adds both `nt_user` and normal Scripts folders). Immediate check without PATH: `py -m vouchers.cli --about`. Or use `"Voucher Maker.exe"`. |
+| `WARNING: The scripts vouchers.exe and tokens.exe are installed in ... which is not on PATH` / `'vouchers' is not recognized` (Windows) | Install succeeded, only the command is not on PATH. PATH is **per Windows user account** - fixing it for one account does not fix it for another. The warning prints the exact folder pip used. | Run the one-line Windows command above **while logged in as that user** (adds both `nt_user` and normal Scripts folders). Immediate check without PATH: `py -m vouchers.cli --about`. Or use `VoucherMaker.exe`. |
 | `externally-managed-environment` (Debian 12+, Ubuntu 24.04+, **Kali**, Fedora, Homebrew Python) | PEP 668 protects the system Python; even `pip install --user` is blocked | Use the **pipx** or **venv** command from the macOS/Linux section above. Do **not** use `sudo pip` or `pip --break-system-packages` unless you know the risk. |
 | `command not found: pipx` | pipx not installed | Install per distro table (e.g. `sudo apt install -y pipx` on Kali/Debian, `sudo pacman -S python-pipx` on Arch, `brew install pipx` on macOS). |
 | `vouchers: command not found` / `zsh: command not found: vouchers` (macOS/Linux) | `~/.local/bin` is not on PATH in this shell | Run `export PATH="$HOME/.local/bin:$PATH"` and `vouchers --about`, then make it permanent with the `echo ... >> ~/.bashrc` / `~/.zshrc` line above and open a new terminal. |
@@ -420,7 +420,7 @@ Running from source also works: `python tokens.py` (or `python3 -m vouchers.cli`
 build-exe.bat
 ```
 
-This uses PyInstaller to create `dist\Voucher Maker.exe`. The `.exe` uses the same safe user settings folder and supports every flag above, e.g. `"Voucher Maker.exe" --set price_28day=USD5.00` or `"Voucher Maker.exe" 1g.csv --output-dir "C:\Vouchers"`. The `.exe` is not committed to this repo; build it locally or grab it from Releases.
+This uses PyInstaller to create `dist\VoucherMaker.exe` (single-word name, no quotes needed). It bundles Python + ReportLab inside, so it runs on any Windows PC with **no Python, Git, internet or PATH setup** - just copy the `.exe` beside your CSV and double-click it, or run `VoucherMaker.exe 1g.csv` in Command Prompt (`.\VoucherMaker.exe 1g.csv` in PowerShell). `make.bat` also falls back to `VoucherMaker.exe` automatically when Python is missing. The `.exe` uses the same safe user settings folder and supports every flag above, e.g. `VoucherMaker.exe --set price_28day=USD5.00`, `VoucherMaker.exe --version` or `VoucherMaker.exe 1g.csv --output-dir "C:\Vouchers"`. The `.exe` is not committed to this repo; build it locally or grab it from Releases.
 
 ---
 
@@ -442,7 +442,7 @@ python3 -m pip uninstall voucher-maker
 pipx uninstall voucher-maker
 ```
 
-**If you used `Voucher Maker.exe` or `make.bat` / `tokens.py` without installing:** just delete the `.exe` or the script folder - there is no installer to undo.
+**If you used `VoucherMaker.exe` or `make.bat` / `tokens.py` without installing:** just delete the `.exe` or the script folder - there is no installer to undo.
 
 **Optional - remove saved settings too** (otherwise they stay for next time you install):
 
@@ -472,7 +472,7 @@ py -m pip install --user --no-warn-script-location --upgrade --force-reinstall g
 
 **macOS / Linux (plain `--user` pip install):** `python3 -m pip install --user --upgrade --force-reinstall git+https://github.com/blessedsaunyama/voucher-maker.git`
 
-**`Voucher Maker.exe` / `make.bat` / `tokens.py` (no pip install):** replace the `.exe` with the new one (or run `build-exe.bat`), or copy the updated files over your folder.
+**`VoucherMaker.exe` / `make.bat` / `tokens.py` (no pip install):** replace the `.exe` with the new one (or run `build-exe.bat`), or copy the updated files over your folder.
 
 **Check what version you have:**
 
@@ -514,7 +514,7 @@ Building a tool that "just works" for a non-technical person on any PC turned ou
 6. **The Windows PATH trap** - `pip --user` installs scripts into `AppData\Roaming\Python\PythonX\Scripts`, while `sysconfig.get_path('scripts')` often reports `C:\PythonX\Scripts`; PATH is also per Windows user account. Solved with the one-line installer that adds both Scripts folders, hides pip's misleading PATH warning, refreshes PATH in the current shell, and verifies with `vouchers --about`.
 7. **PowerShell log confusion** - `>` writes UTF-16 and `2>&1` turns git's normal stderr progress into scary red `NativeCommandError` blocks. Solved by documenting `Out-File -Encoding utf8` / `tee` and explaining the harmless errors.
 8. **Linux PEP 668 and cross-distro package managers** - `externally-managed-environment` on Debian/Kali/Ubuntu/Fedora/Homebrew. Solved with distro prerequisite commands plus pipx/venv one-liners that work from Arch to Alpine.
-9. **Editor and `.exe` portability** - `--open-settings` tries Notepad, TextEdit, `xdg-open`, mousepad, kate, gedit, nano, vi; `Voucher Maker.exe` (PyInstaller) lets Vincent run it with zero Python setup.
+9. **Editor and `.exe` portability** - `--open-settings` tries Notepad, TextEdit, `xdg-open`, mousepad, kate, gedit, nano, vi; `VoucherMaker.exe` (PyInstaller) lets Vincent run it with zero Python setup.
 
 The full story with details is in **[CHALLENGES.md](CHALLENGES.md)**.
 

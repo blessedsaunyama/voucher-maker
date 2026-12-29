@@ -90,13 +90,13 @@ INSTALL ONCE, RUN FROM ANYWHERE (pick ONE block for your OS)
     Windows:      py -m pip show voucher-maker
                   py -m vouchers.cli --about
     macOS/Linux:  pipx list      (or: python3 -m vouchers.cli --about)
-  Or just use "Voucher Maker.exe" - no Python, Git, internet or PATH needed.
+  Or just use VoucherMaker.exe - no Python, Git, internet or PATH needed.
 
 COMMON INSTALL ERRORS AND FIXES
   'py' / 'python' / 'pip' is not recognized
     -> Install Python 3.9+ from https://www.python.org/downloads/
        Tick "Add Python to PATH", then open a NEW terminal.
-       Or just use "Voucher Maker.exe".
+       Or just use VoucherMaker.exe.
 
   'git' is not recognized / could not clone / unable to access GitHub
     -> Install Git from https://git-scm.com/downloads and check your internet.
@@ -206,9 +206,13 @@ UPDATING THE APP
   "vouchers --reset-settings --yes" if you deliberately want defaults back.
 
 WINDOWS DOUBLE-CLICK (no install needed)
-  1. Put your MikroTik CSV export in this folder.
-  2. Double-click make.bat, or run "Voucher Maker.exe".
+  1. Put your MikroTik CSV export in the same folder as VoucherMaker.exe.
+  2. Double-click VoucherMaker.exe (or make.bat - it falls back to
+     VoucherMaker.exe when Python is not installed).
   3. A window opens and prints the output folder and each PDF path.
+  VoucherMaker.exe has Python and ReportLab built in: NO Python, Git,
+  internet or PATH needed. In Command Prompt type: VoucherMaker.exe 1g.csv
+  In PowerShell type:  .\VoucherMaker.exe 1g.csv
 
 LINUX / MAC
   ./make.sh
