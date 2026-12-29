@@ -3,29 +3,80 @@ by Blessed Tanaka Saunyama | dedicated to Vincent Kurauvoune
 saunyamabt.dev | 0787869769 | saunyamajunior@gmail.com
 ===========================================================
 
-NEEDS: Python 3.9 or newer (only for the script/install method).
-Windows: tick "Add Python to PATH" when installing.
-Also needs Git (https://git-scm.com/downloads) for the git+https install,
-and internet once to download from GitHub and ReportLab.
+NEEDS: Python 3.9 or newer and Git (only for the install method).
+Windows: tick "Add Python to PATH" when installing Python.
+Also needs internet once to download from GitHub and ReportLab.
 The .exe needs NO Python, NO Git, NO internet at all.
+Full details, every distro and troubleshooting: README.md
+Development story: CHALLENGES.md
 
-INSTALL ONCE, RUN FROM ANYWHERE
-  WINDOWS - paste this ONE LINE in PowerShell (install + PATH + verify):
+INSTALL ONCE, RUN FROM ANYWHERE (pick ONE block for your OS)
+  === WINDOWS: ONE LINE (PowerShell) ===
     py -m pip install --user --no-warn-script-location git+https://github.com/blessedsaunyama/voucher-maker.git; $d = py -c "import sysconfig; print(sysconfig.get_path('scripts','nt_user')); print(sysconfig.get_path('scripts'))"; $u = [Environment]::GetEnvironmentVariable('Path','User'); foreach ($x in $d) { if ($x -and $u -notlike "*$x*") { $u = $u.TrimEnd(';') + ';' + $x } }; [Environment]::SetEnvironmentVariable('Path',$u,'User'); $env:Path = [Environment]::GetEnvironmentVariable('Path','Machine') + ';' + $u; vouchers --about
 
-  When you see "Voucher Maker by Blessed Tanaka Saunyama ..." you are done.
-  It works right there AND in every new terminal. No admin needed, no extra
-  steps. It adds BOTH possible Python Scripts folders because Windows pip
-  may install into AppData\Roaming (user install) or C:\Python314\Scripts,
-  and --no-warn-script-location hides pip's misleading "not on PATH" warning.
+  === WINDOWS: LINE BY LINE (same thing, easier to read) ===
+    py -m pip install --user --no-warn-script-location git+https://github.com/blessedsaunyama/voucher-maker.git
+    $d = py -c "import sysconfig; print(sysconfig.get_path('scripts','nt_user')); print(sysconfig.get_path('scripts'))"
+    $u = [Environment]::GetEnvironmentVariable('Path','User')
+    foreach ($x in $d) { if ($x -and $u -notlike "*$x*") { $u = $u.TrimEnd(';') + ';' + $x } }
+    [Environment]::SetEnvironmentVariable('Path', $u, 'User')
+    $env:Path = [Environment]::GetEnvironmentVariable('Path','Machine') + ';' + $u
+    vouchers --about
 
-  macOS / Linux - paste this ONE LINE:
-    python3 -m pip install --user git+https://github.com/blessedsaunyama/voucher-maker.git; export PATH="$HOME/.local/bin:$PATH"; vouchers --about
-  (if a new terminal cannot find it, add export PATH="$HOME/.local/bin:$PATH"
-   to ~/.bashrc or ~/.zshrc, or run: python3 -m vouchers.cli)
+  When you see "Voucher Maker by Blessed Tanaka Saunyama ..." you are done.
+  It works right there AND in every new terminal. No admin needed. It adds
+  BOTH possible Python Scripts folders because Windows pip may install into
+  AppData\Roaming (user install) or C:\Python314\Scripts, and
+  --no-warn-script-location hides pip's misleading "not on PATH" warning.
+  PATH is PER WINDOWS USER ACCOUNT: run this as the user who will use it.
+
+  === macOS: ONE LINE (pipx) ===
+    pipx install git+https://github.com/blessedsaunyama/voucher-maker.git; pipx ensurepath; export PATH="$HOME/.local/bin:$PATH"; vouchers --about
+  === macOS: LINE BY LINE ===
+    pipx install git+https://github.com/blessedsaunyama/voucher-maker.git
+    pipx ensurepath
+    export PATH="$HOME/.local/bin:$PATH"
+    vouchers --about
+  Prerequisites once: brew install python git pipx
+  Make it permanent: echo 'export PATH="$HOME/.local/bin:$PATH"' >> ~/.zshrc
+
+  === LINUX (Kali, Debian, Ubuntu, Mint, Arch, Manjaro, Fedora, ...) ===
+  Step 1 - prerequisites once (sudo, pick your family):
+    Debian/Ubuntu/Kali/Mint:
+      sudo apt update && sudo apt install -y python3 python3-pip python3-venv git pipx
+    Arch/Manjaro/Endeavour:
+      sudo pacman -Syu --noconfirm python python-pip git python-pipx
+    Fedora/Nobara:
+      sudo dnf install -y python3 python3-pip git pipx
+    RHEL/Rocky/Alma:
+      sudo dnf install -y python3 python3-pip git && python3 -m pip install --user pipx
+    openSUSE:
+      sudo zypper install -y python3 python3-pip git python3-pipx
+    Alpine:
+      sudo apk add python3 py3-pip py3-venv git && python3 -m pip install --user pipx
+    Void:
+      sudo xbps-install -Sy python3 python3-pip git && python3 -m pip install --user pipx
+    NixOS:
+      nix-shell -p python3 python3Packages.pipx git
+
+  Step 2 - install app (no sudo). ONE LINE (pipx, works on ALL distros):
+    pipx install git+https://github.com/blessedsaunyama/voucher-maker.git; pipx ensurepath; export PATH="$HOME/.local/bin:$PATH"; vouchers --about
+  OR LINE BY LINE:
+    pipx install git+https://github.com/blessedsaunyama/voucher-maker.git
+    pipx ensurepath
+    export PATH="$HOME/.local/bin:$PATH"
+    vouchers --about
+  Make it permanent: echo 'export PATH="$HOME/.local/bin:$PATH"' >> ~/.bashrc
+  (use ~/.zshrc if you use zsh), then open a new terminal.
+
+  Alternative ONE LINE (venv, if pipx is unavailable):
+    python3 -m venv "$HOME/.local/share/voucher-maker" && "$HOME/.local/share/voucher-maker/bin/pip" install -q git+https://github.com/blessedsaunyama/voucher-maker.git && mkdir -p "$HOME/.local/bin" && ln -sf "$HOME/.local/share/voucher-maker/bin/vouchers" "$HOME/.local/bin/vouchers" && ln -sf "$HOME/.local/share/voucher-maker/bin/tokens" "$HOME/.local/bin/tokens" && export PATH="$HOME/.local/bin:$PATH" && vouchers --about
+  Alternative ONE LINE (plain --user pip; works on Arch/older distros):
+    python3 -m pip install --user git+https://github.com/blessedsaunyama/voucher-maker.git; export PATH="$HOME/.local/bin:$(python3 -c 'import sysconfig; print(sysconfig.get_path("scripts","posix_user"))'):$PATH"; vouchers --about
 
   Then from any folder:  vouchers
-                         vouchers "C:\path\to\export.csv"
+                         vouchers "C:\path\to\export.csv"   (Windows)
+                         vouchers /path/to/export.csv       (macOS/Linux)
 
   Does it work from an external SSD / USB drive / any folder?
     YES. The folder where you open the terminal does not matter. The install
@@ -33,13 +84,12 @@ INSTALL ONCE, RUN FROM ANYWHERE
     You can paste the install command in C:\, Documents, an external SSD or a
     USB drive. After installing, "vouchers" works from any folder on that PC.
     Your CSV files can also be on the external drive, e.g.:
-      vouchers "E:\exports\1g.csv"
+      vouchers "E:\exports\1g.csv"   or   vouchers /media/usb/exports/1g.csv
 
-  PATH is PER WINDOWS USER ACCOUNT: fixing it on one account does not fix
-  it on another. Run the one line above while logged in as the user who will
-  use the tool. To check if the package installed at all (works without PATH):
-    py -m pip show voucher-maker
-    py -m vouchers.cli --about
+  Check install without PATH:
+    Windows:      py -m pip show voucher-maker
+                  py -m vouchers.cli --about
+    macOS/Linux:  pipx list      (or: python3 -m vouchers.cli --about)
   Or just use "Voucher Maker.exe" - no Python, Git, internet or PATH needed.
 
 COMMON INSTALL ERRORS AND FIXES
@@ -59,13 +109,24 @@ COMMON INSTALL ERRORS AND FIXES
        Run the one-line Windows command above (adds BOTH possible Scripts folders).
        Immediate check: py -m vouchers.cli --about
 
+  externally-managed-environment (Debian 12+, Ubuntu 24.04+, Kali, Fedora,
+  Homebrew Python)
+    -> System Python is protected; --user pip is blocked too. Use the pipx or
+       venv command above. Do NOT use "sudo pip" or --break-system-packages.
+
+  'command not found: pipx'
+    -> Install pipx from your distro table above (apt, pacman, dnf, brew).
+
+  'vouchers: command not found' / 'zsh: command not found' (macOS/Linux)
+    -> Run: export PATH="$HOME/.local/bin:$PATH"
+       Then make it permanent with the echo ... >> ~/.bashrc / ~/.zshrc line.
+
+  'ensurepip is not available' / python3-venv error (Debian/Ubuntu/Kali)
+    -> sudo apt install -y python3-venv, then re-run the command.
+
   Permission denied / Access is denied / WinError 5
     -> Add --user:
        py -m pip install --user git+https://github.com/blessedsaunyama/voucher-maker.git
-
-  externally-managed-environment (macOS / Linux)
-    -> Use: pipx install git+https://github.com/blessedsaunyama/voucher-maker.git
-       Or create a venv: python3 -m venv venv; source venv/bin/activate; pip install git+...
 
   Red text / "Exited with code 1" but "Successfully installed voucher-maker"
     -> That was only a warning on stderr. The install succeeded.
@@ -81,24 +142,33 @@ COMMON INSTALL ERRORS AND FIXES
        (can take about a minute). Run the install again and WAIT for:
        Successfully installed voucher-maker-0.3.0
 
-  To save a clean, readable log (plain ">" in Windows PowerShell writes UTF-16
-  which some editors show as garbled/binary):
-    py -m pip install git+https://github.com/blessedsaunyama/voucher-maker.git 2>&1 | Out-File -Encoding utf8 install-log.txt
-  Then paste the contents of install-log.txt.
+  SAVE A CLEAN LOG TO SHARE:
+    Windows PowerShell (plain ">" writes UTF-16, which some editors show as
+    garbled/binary - use Out-File -Encoding utf8):
+      py -m pip install git+https://github.com/blessedsaunyama/voucher-maker.git 2>&1 | Out-File -Encoding utf8 install-log.txt
+      Get-Content install-log.txt
+      vouchers 2>&1 | Out-File -Encoding utf8 vouchers-run.log
+    macOS / Linux:
+      pipx install git+https://github.com/blessedsaunyama/voucher-maker.git 2>&1 | tee install-log.txt
+      cat install-log.txt
+      vouchers 2>&1 | tee vouchers-run.log
+    Paste the whole log when asking for help.
 
   Want to test installing it yourself? Safe to do:
-    py -m pip uninstall -y voucher-maker
-    (then paste the ONE-LINE Windows install command from the top of this file)
-  It prints "Successfully installed voucher-maker-0.3.0" and then
-  "Voucher Maker by Blessed Tanaka Saunyama ..." on the same paste.
-  For a forced clean reinstall, add --force-reinstall after --user in that line.
+    Windows:      py -m pip uninstall -y voucher-maker
+                  (then paste the ONE-LINE Windows install command above)
+    macOS/Linux:  pipx uninstall voucher-maker
+                  (then paste the ONE-LINE pipx command above)
+  It prints "Successfully installed voucher-maker-0.3.0" (or "installed
+  package voucher-maker" with pipx) and then the Voucher Maker banner.
+  For a forced clean reinstall on Windows, add --force-reinstall after --user.
   Your settings and PDFs stay untouched.
 
 HOW TO UNINSTALL
   Windows:     py -m pip uninstall voucher-maker
                (or without questions: py -m pip uninstall -y voucher-maker)
-  macOS/Linux: python3 -m pip uninstall voucher-maker
   pipx:        pipx uninstall voucher-maker
+  macOS/Linux (plain pip): python3 -m pip uninstall voucher-maker
   .exe / unzipped script: just delete the file or folder - no uninstaller.
 
   Optional: delete your saved settings too (otherwise they stay for next time):
@@ -176,3 +246,5 @@ CHANGE SETTINGS WITHOUT OPENING A TEXT FILE
     price_28day=USD5.00
 
 Want to help improve it? Get in touch or open a pull request.
+See README.md for the full command/setting reference and CHALLENGES.md for
+the problems faced while developing Voucher Maker and how they were solved.
