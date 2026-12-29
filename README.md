@@ -26,35 +26,27 @@ The default settings are still for Skycomm Internet, Vincent's company, but that
 
 Python 3.9+ is needed once. After that you run `vouchers` directly, without typing `python`.
 
-One package works on **Windows, macOS and Linux** - no separate builds or repos:
+One package works on **Windows, macOS and Linux** - no separate builds or repos.
+
+### Windows - paste this ONE line in PowerShell (install + PATH + verify)
+
+Open PowerShell in **any folder** (including an external SSD/USB) and paste this single line:
 
 ```powershell
-pip install git+https://github.com/blessedsaunyama/voucher-maker.git
+py -m pip install --user --no-warn-script-location git+https://github.com/blessedsaunyama/voucher-maker.git; $d = py -c "import sysconfig; print(sysconfig.get_path('scripts','nt_user')); print(sysconfig.get_path('scripts'))"; $u = [Environment]::GetEnvironmentVariable('Path','User'); foreach ($x in $d) { if ($x -and $u -notlike "*$x*") { $u = $u.TrimEnd(';') + ';' + $x } }; [Environment]::SetEnvironmentVariable('Path',$u,'User'); $env:Path = [Environment]::GetEnvironmentVariable('Path','Machine') + ';' + $u; vouchers --about
 ```
 
-### Windows - paste this once (installs and sets PATH automatically)
+When you see `Voucher Maker by Blessed Tanaka Saunyama ... | Dedicated to Vincent Kurauvoune`, you are done - `vouchers` works right there and in every new terminal. No admin needed, no extra steps. It adds **both** possible Python Scripts folders (`nt_user` and normal) because Windows pip may install into either one depending on how Python was set up, and `--no-warn-script-location` hides the misleading "not on PATH" warning that pip prints before the fix runs.
 
-Open PowerShell (any folder, including an external drive) and paste these lines together:
+### macOS / Linux - paste this ONE line
 
-```powershell
-py -m pip install --user git+https://github.com/blessedsaunyama/voucher-maker.git
-$dirs = py -c "import sysconfig; print(sysconfig.get_path('scripts','nt_user')); print(sysconfig.get_path('scripts'))"
-$u = [Environment]::GetEnvironmentVariable('Path','User')
-foreach ($d in $dirs) { if ($d -and $u -notlike "*$d*") { $u = $u.TrimEnd(';') + ';' + $d } }
-[Environment]::SetEnvironmentVariable('Path', $u, 'User')
-$env:Path = [Environment]::GetEnvironmentVariable('Path','Machine') + ';' + $u
-vouchers --about
+```bash
+python3 -m pip install --user git+https://github.com/blessedsaunyama/voucher-maker.git; export PATH="$HOME/.local/bin:$PATH"; vouchers --about
 ```
 
-When you see `Voucher Maker by Blessed Tanaka Saunyama ... | Dedicated to Vincent Kurauvoune`, you are done - `vouchers` works right there and in every new terminal. No admin needed. It adds **both** possible Python Scripts folders (`nt_user` and normal) because Windows pip may install into either one depending on how Python was set up.
+`vouchers` goes to `~/.local/bin` (or Python's user Scripts folder). If a new terminal cannot find it, add `export PATH="$HOME/.local/bin:$PATH"` to `~/.bashrc` / `~/.zshrc`, or run `python3 -m vouchers.cli`.
 
-| OS | Plain install command |
-|---|---|
-| Windows | `py -m pip install --user git+https://github.com/blessedsaunyama/voucher-maker.git` |
-| macOS | `python3 -m pip install --user git+https://github.com/blessedsaunyama/voucher-maker.git` |
-| Linux | `python3 -m pip install --user git+https://github.com/blessedsaunyama/voucher-maker.git` |
-
-On macOS/Linux, `vouchers.exe`/`vouchers` goes to `~/.local/bin` (or Python's user Scripts folder); add that folder to PATH if needed, or run `python3 -m vouchers.cli`.
+Plain install (no PATH fix) is also available as `pip install git+https://github.com/blessedsaunyama/voucher-maker.git`, or with `--user` added.
 
 Other ways to install:
 
@@ -73,7 +65,7 @@ tokens "C:\path\to\export.csv"
 ```
 
 > **Windows: already installed but `vouchers` is not recognised?**  
-> Run the 5 PATH lines from the Windows block above (they are safe to run again; they only add missing folders). Do **not** rely on `sysconfig.get_path('scripts')` alone - on a machine-wide Python (e.g. `C:\Python314`), pip installs with `--user` into `AppData\Roaming\Python\Python314\Scripts` instead, which is a different folder. Adding both `nt_user` and normal Scripts folders fixes it.
+> Run the one-line Windows command above (it is safe to run again; it only adds missing folders). Do **not** rely on `sysconfig.get_path('scripts')` alone - on a machine-wide Python (e.g. `C:\Python314`), pip installs with `--user` into `AppData\Roaming\Python\Python314\Scripts` instead, which is a different folder. Adding both `nt_user` and normal Scripts folders fixes it.
 >
 > To confirm the package itself is installed (no PATH needed): `py -m pip show voucher-maker` and `py -m vouchers.cli --about`.
 >
@@ -98,7 +90,7 @@ So yes: anyone on any PC can copy-paste the install command from this README and
 | `'py' is not recognized` / `'python' is not recognized` | Python is not installed or not on PATH | Install Python 3.9+ from https://www.python.org/downloads/ and tick **Add python.exe to PATH**, then open a new terminal. Or use `Voucher Maker.exe` (no Python needed). |
 | `'pip' is not recognized` | pip missing from PATH | Use `py -m pip ...` (Windows) or `python3 -m pip ...` (macOS/Linux). |
 | `'git' is not recognized` / `unable to access ...` / `Could not clone` | Git missing, no internet, or firewall/proxy blocking GitHub | Install Git from https://git-scm.com/downloads and check internet. Offline alternative: copy this repo folder and run `pip install .` inside it. |
-| `WARNING: The scripts vouchers.exe and tokens.exe are installed in ... which is not on PATH` / `'vouchers' is not recognized` | Install succeeded, only the command is not on PATH. PATH is **per Windows user account** - fixing it for one account does not fix it for another. The warning prints the exact folder pip used. | Run the 5-line Windows install/PATH block above **while logged in as that user** (adds both `nt_user` and normal Scripts folders). Immediate check without PATH: `py -m vouchers.cli --about`. Or use `"Voucher Maker.exe"`. |
+| `WARNING: The scripts vouchers.exe and tokens.exe are installed in ... which is not on PATH` / `'vouchers' is not recognized` | Install succeeded, only the command is not on PATH. PATH is **per Windows user account** - fixing it for one account does not fix it for another. The warning prints the exact folder pip used. | Run the one-line Windows command above **while logged in as that user** (adds both `nt_user` and normal Scripts folders). Immediate check without PATH: `py -m vouchers.cli --about`. Or use `"Voucher Maker.exe"`. |
 | `Permission denied` / `WinError 5` / `Access is denied` | No permission to write into system Python | Add `--user`: `py -m pip install --user git+https://github.com/blessedsaunyama/voucher-maker.git`. |
 | `externally-managed-environment` | macOS/Linux system Python is protected | Use `pipx install git+https://github.com/blessedsaunyama/voucher-maker.git`, or create a venv: `python3 -m venv venv; source venv/bin/activate; pip install git+...`. |
 | Red text ending in `Exited with code 1` but `Successfully installed voucher-maker` | A warning on stderr (often the PATH warning); the install actually worked | Check for `Successfully installed` - if present, it worked. Run the PATH fix if needed. |
@@ -115,19 +107,7 @@ py -m pip install git+https://github.com/blessedsaunyama/voucher-maker.git 2>&1 
 
 Then paste the contents of `install-log.txt` here.
 
-**Want to test installing it yourself?** It is safe:
-
-```powershell
-py -m pip uninstall -y voucher-maker
-py -m pip install git+https://github.com/blessedsaunyama/voucher-maker.git
-py -m vouchers.cli --about      # works immediately, even before fixing PATH
-```
-
-Wait for `Successfully installed voucher-maker-0.3.0`, then run the PATH fix above and open a new terminal for `vouchers --about`. If the install seems stuck or incomplete, force a clean reinstall:
-
-```powershell
-py -m pip install --user --force-reinstall git+https://github.com/blessedsaunyama/voucher-maker.git
-```
+**Want to test installing it yourself?** It is safe - paste the one-line Windows command at the top of this README. It prints `Successfully installed voucher-maker-0.3.0` and then `Voucher Maker by Blessed Tanaka Saunyama ...` on the very same line's last command. If you want to start from nothing first, run `py -m pip uninstall -y voucher-maker`, then that one line. To force a clean reinstall, add `--force-reinstall` after `--user` in that line.
 
 Your saved settings and PDFs are untouched by uninstalling or reinstalling.
 
