@@ -145,7 +145,40 @@ vouchers
 vouchers "C:\path\to\export.csv"
 vouchers /path/to/export.csv --price USD5.00
 tokens "C:\path\to\export.csv"
+vouchers https://raw.githubusercontent.com/blessedsaunyama/voucher-maker/main/sample-test.csv
 ```
+
+### Quick test with sample data (no real vouchers needed)
+
+The repo includes **`sample-test.csv`**: 25 fake MikroTik-style vouchers (`Login,Password,Uptime Limit`, `1d`) with random-looking credentials. Nothing in it is a real account.
+
+**Test straight from GitHub (no CSV download needed, internet required for this one command):**
+
+```powershell
+vouchers https://raw.githubusercontent.com/blessedsaunyama/voucher-maker/main/sample-test.csv
+```
+
+Or save the PDF into a specific folder:
+
+```powershell
+vouchers https://raw.githubusercontent.com/blessedsaunyama/voucher-maker/main/sample-test.csv --output-dir "C:\Vouchers"
+```
+
+**Works on every OS and launch method:**
+
+| Method | Test command |
+|---|---|
+| `vouchers` / `tokens` (any OS) | `vouchers https://raw.githubusercontent.com/blessedsaunyama/voucher-maker/main/sample-test.csv` |
+| Windows without PATH | `py -m vouchers.cli https://raw.githubusercontent.com/blessedsaunyama/voucher-maker/main/sample-test.csv` |
+| Windows `.exe` (no Python) | `.\VoucherMaker.exe https://raw.githubusercontent.com/blessedsaunyama/voucher-maker/main/sample-test.csv` |
+| Local copy of the CSV | `vouchers sample-test.csv` |
+| macOS / Linux | `vouchers https://raw.githubusercontent.com/blessedsaunyama/voucher-maker/main/sample-test.csv` |
+
+Expected result:
+```
+OK: ...\sample-test_YYYY-MM-DD_HHMMSS.pdf | 25 cards, 2 page(s) | USD0.50 | Valid for 1 day
+```
+For a URL, the downloaded CSV is temporary and the PDF is saved in your **current folder** (or in `--output-dir` if given). URL downloads happen **only** when you explicitly paste an `http://` or `https://` CSV link; ordinary local use never contacts the internet.
 
 ### Does it work from any folder or an external drive (SSD / USB)?
 
@@ -220,7 +253,7 @@ vouchers --about                          # author, contact and dedication
 
 | Flag / argument | What it does | Example |
 |---|---|---|
-| `file.csv ...` | Files to process (optional; no files = scan current folder) | `vouchers 1g.csv 3g.csv` |
+| `file.csv ...` | Files to process (optional; no files = scan current folder). Also accepts `http(s)://` links to a CSV | `vouchers 1g.csv 3g.csv` |
 | `--price VALUE` | Override the printed price for this run | `vouchers 1g.csv --price USD0.50` |
 | `--valid TEXT` | Override the printed validity (default comes from CSV `Uptime Limit`) | `vouchers 1g.csv --valid "2 days"` |
 | `--cols N` | Cards across per page (1-12, default 4) | `vouchers --cols 4` |
@@ -481,7 +514,7 @@ py -m pip install --user --no-warn-script-location --upgrade --force-reinstall g
 | Windows / plain pip | `py -m pip show voucher-maker` (or `python3 -m pip show voucher-maker`) |
 | pipx | `pipx show voucher-maker` |
 
-Run `vouchers --version` (or `-V`) to print your installed version offline, or `vouchers --check-update` to ask GitHub whether a newer version exists. `--check-update` is **opt-in only** - normal voucher generation never goes online, and if you are offline it prints a friendly message and carries on. The current version is `0.4.0` (in `pyproject.toml`).
+Run `vouchers --version` (or `-V`) to print your installed version offline, or `vouchers --check-update` to ask GitHub whether a newer version exists. `--check-update` is **opt-in only** - normal voucher generation never goes online, and if you are offline it prints a friendly message and carries on. The current version is `0.4.1` (in `pyproject.toml`).
 
 **Your settings and PDFs are always preserved** by updates: settings live in your per-user config folder (not inside the installed package), so `--set` customisations, prices, layout and output folder survive uninstall/reinstall. Generated PDFs and CSVs are never touched. If you ever want to start fresh, use `vouchers --reset-settings --yes` (not needed for an update).
 
@@ -496,6 +529,7 @@ Run `vouchers --version` (or `-V`) to print your installed version offline, or `
 | `make.sh` | Linux/macOS launcher |
 | `build-exe.bat` | Builds the Windows `.exe` |
 | `settings.txt` | Starter settings (copied to user config on first run) |
+| `sample-test.csv` | 25 fake vouchers for testing (local or via `https://...` URL) |
 | `vouchers/cli.py` | Same logic, packaged for `pip install .` |
 | `HOW TO USE.txt` | Plain-language instructions |
 | `CHALLENGES.md` | Problems hit while developing this tool and how each was solved |

@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "voucher-maker"
-version = "0.4.0"
+version = "0.4.1"
 description = "Printable voucher cards from MikroTik CSV exports"
 readme = "README.md"
 requires-python = ">=3.9"

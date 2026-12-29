@@ -92,6 +92,23 @@ INSTALL ONCE, RUN FROM ANYWHERE (pick ONE block for your OS)
     macOS/Linux:  pipx list      (or: python3 -m vouchers.cli --about)
   Or just use VoucherMaker.exe - no Python, Git, internet or PATH needed.
 
+QUICK TEST (fake sample data, no real vouchers needed)
+  The repo includes sample-test.csv with 25 random-looking fake vouchers
+  (1d, USD0.50, 2 pages). Test straight from GitHub by pasting:
+    vouchers https://raw.githubusercontent.com/blessedsaunyama/voucher-maker/main/sample-test.csv
+  Windows without PATH fix:
+    py -m vouchers.cli https://raw.githubusercontent.com/blessedsaunyama/voucher-maker/main/sample-test.csv
+  Windows .exe (no Python at all):
+    .\VoucherMaker.exe https://raw.githubusercontent.com/blessedsaunyama/voucher-maker/main/sample-test.csv
+  Local copy of the CSV:
+    vouchers sample-test.csv
+  Add --output-dir "C:\Vouchers" to choose where the PDF goes.
+  Expected: OK: ...\sample-test_YYYY-MM-DD_HHMMSS.pdf | 25 cards,
+  2 page(s) | USD0.50 | Valid for 1 day
+  For an https://... CSV, the file is downloaded temporarily and the PDF
+  is saved in your current folder (or --output-dir). Nothing goes online
+  unless you explicitly paste an http:// or https:// CSV link.
+
 COMMON INSTALL ERRORS AND FIXES
   'py' / 'python' / 'pip' is not recognized
     -> Install Python 3.9+ from https://www.python.org/downloads/

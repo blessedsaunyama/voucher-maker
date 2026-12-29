@@ -18,7 +18,7 @@ from datetime import datetime
 from pathlib import Path
 
 ABOUT = "Voucher Maker by Blessed Tanaka Saunyama (saunyamabt.dev, 0787869769, saunyamajunior@gmail.com) | Dedicated to Vincent Kurauvoune"
-VERSION = "0.4.0"
+VERSION = "0.4.1"
 UPDATE_URL = "https://raw.githubusercontent.com/blessedsaunyama/voucher-maker/main/pyproject.toml"
 UPDATE_PAGE = "https://github.com/blessedsaunyama/voucher-maker#install"
 
@@ -720,8 +720,32 @@ def ask(prompt):
         return ""
 
 
+def is_url(text):
+    return str(text).lower().startswith(("http://", "https://"))
+
+
+def download_url_to_temp(url):
+    """Download an explicitly passed http(s) CSV to a temp file (never automatic)."""
+    from tempfile import gettempdir
+    from urllib.request import Request, urlopen
+
+    name = Path(url.split("?", 1)[0].rstrip("/")).name or "voucher-export.csv"
+    if not name.lower().endswith((".csv", ".html", ".htm")):
+        name += ".csv"
+    name = re.sub(r"[^A-Za-z0-9._-]", "_", name)
+    target = Path(gettempdir()) / f"voucher-maker-{os.getpid()}-{name}"
+    req = Request(url, headers={"User-Agent": f"voucher-maker/{current_version()}"})
+    with urlopen(req, timeout=15) as resp:
+        data = resp.read()
+    if not data:
+        raise ValueError(f"empty download: {url}")
+    target.write_bytes(data)
+    return target
+
+
 def process_file(path, S, seen, used_outputs, cli_price=None, cli_valid=None, out_dir=None, name_template=None):
-    p = Path(path)
+    was_url = is_url(path)
+    p = download_url_to_temp(path) if was_url else Path(path)
     if not p.exists():
         raise FileNotFoundError(f"not found: {p}")
     if not p.is_file():
@@ -767,7 +791,8 @@ def process_file(path, S, seen, used_outputs, cli_price=None, cli_valid=None, ou
     seen[sig] = p.name
 
     name = output_filename(p.stem, name_template if name_template is not None else S.get("output_name"))
-    out = (out_dir if out_dir else p.parent) / name
+    default_dir = Path.cwd() if was_url else p.parent
+    out = (out_dir if out_dir else default_dir) / name
     if out in used_outputs or out.exists():
         out = unique_output(out)
     used_outputs.add(out)
@@ -783,7 +808,16 @@ def process_file(path, S, seen, used_outputs, cli_price=None, cli_valid=None, ou
 
 def find_candidates(folder, explicit):
     if explicit:
-        return [Path(f) for f in explicit]
+        out = []
+        for f in explicit:
+            if is_url(f):
+                try:
+                    out.append(download_url_to_temp(f))
+                except Exception as e:
+                    print(f"ERROR: could not download {f}: {e}")
+                continue
+            out.append(Path(f))
+        return out
     result = []
     try:
         for p in sorted(folder.iterdir(), key=lambda x: x.name.lower()):
@@ -839,7 +873,7 @@ def check_for_update(timeout=5):
 def print_help(program):
     print(f"{ABOUT}\n")
     print("Usage:")
-    print(f"  {program} [file.csv ...] [options]")
+    print(f"  {program} [file.csv | https://...csv ...] [options]")
     print("")
     print("Info options:")
     print("  --version (-V)           Show the installed version and exit")
@@ -873,6 +907,7 @@ def print_help(program):
     print("  by, contact, email, author, website, phone")
     print("")
     print("No file given: scans the current folder for MikroTik voucher CSV/HTML files.")
+    print("You can also pass an https://... URL to a CSV (downloaded only when you give it).")
     print("Files with the same vouchers are skipped, even if the file names differ.")
     print("Validity is read from the CSV Uptime Limit column; price comes from settings.")
     print("")
