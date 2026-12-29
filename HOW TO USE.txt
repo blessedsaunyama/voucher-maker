@@ -10,10 +10,23 @@ and internet once to download from GitHub and ReportLab.
 The .exe needs NO Python, NO Git, NO internet at all.
 
 INSTALL ONCE, RUN FROM ANYWHERE
-  Windows (PowerShell):
-    py -m pip install git+https://github.com/blessedsaunyama/voucher-maker.git
+  WINDOWS - paste ALL these lines together in PowerShell (install + PATH fix):
+    py -m pip install --user git+https://github.com/blessedsaunyama/voucher-maker.git
+    $dirs = py -c "import sysconfig; print(sysconfig.get_path('scripts','nt_user')); print(sysconfig.get_path('scripts'))"
+    $u = [Environment]::GetEnvironmentVariable('Path','User')
+    foreach ($d in $dirs) { if ($d -and $u -notlike "*$d*") { $u = $u.TrimEnd(';') + ';' + $d } }
+    [Environment]::SetEnvironmentVariable('Path', $u, 'User')
+    $env:Path = [Environment]::GetEnvironmentVariable('Path','Machine') + ';' + $u
+    vouchers --about
+
+  When you see "Voucher Maker by Blessed Tanaka Saunyama ..." you are done.
+  It works right there AND in every new terminal. No admin needed.
+  It adds BOTH possible Python Scripts folders because Windows pip may
+  install into AppData\Roaming (user install) or C:\Python314\Scripts.
+
   macOS / Linux:
-    python3 -m pip install git+https://github.com/blessedsaunyama/voucher-maker.git
+    python3 -m pip install --user git+https://github.com/blessedsaunyama/voucher-maker.git
+    (if 'vouchers' is not found, add ~/.local/bin to PATH or run: python3 -m vouchers.cli)
 
   Then from any folder:  vouchers
                          vouchers "C:\path\to\export.csv"
@@ -27,19 +40,11 @@ INSTALL ONCE, RUN FROM ANYWHERE
       vouchers "E:\exports\1g.csv"
 
   PATH is PER WINDOWS USER ACCOUNT: fixing it on one account does not fix
-  it on another. Run the fix below while logged in as the user who will use
+  it on another. Run the block above while logged in as the user who will use
   the tool. To check if the package installed at all (works without PATH):
     py -m pip show voucher-maker
     py -m vouchers.cli --about
-
-  If Windows says 'vouchers' is not recognised in a new terminal, run this
-  once in PowerShell and open a new terminal (no admin needed):
-    $p = py -c "import sysconfig; print(sysconfig.get_path('scripts'))"; $u = [Environment]::GetEnvironmentVariable('Path','User'); if ($u -notlike "*$p*") { [Environment]::SetEnvironmentVariable('Path', $u.TrimEnd(';') + ';' + $p, 'User'); "Added to PATH: $p" }
-  Want to test in the SAME terminal without reopening it?
-    $env:Path = [Environment]::GetEnvironmentVariable('Path','Machine') + ';' + [Environment]::GetEnvironmentVariable('Path','User'); vouchers --about
-  Or run it right now by full path:
-    & "$p\vouchers.exe" --about
-  Or just use "Voucher Maker.exe" - no Python or PATH setup needed.
+  Or just use "Voucher Maker.exe" - no Python, Git, internet or PATH needed.
 
 COMMON INSTALL ERRORS AND FIXES
   'py' / 'python' / 'pip' is not recognized
@@ -53,8 +58,10 @@ COMMON INSTALL ERRORS AND FIXES
 
   WARNING: scripts installed in ... which is not on PATH
   'vouchers' is not recognized (but it says Successfully installed)
-    -> The install WORKED. Run the one-line PATH fix above, then open a new
-       terminal. Or run: py -m vouchers.cli
+    -> The install WORKED. The warning prints the exact Scripts folder pip used
+       (often AppData\Roaming\Python\Python314\Scripts, NOT C:\Python314\Scripts).
+       Run the Windows block above (adds BOTH possible Scripts folders).
+       Immediate check: py -m vouchers.cli --about
 
   Permission denied / Access is denied / WinError 5
     -> Add --user:
