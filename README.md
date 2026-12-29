@@ -88,11 +88,15 @@ So yes: anyone on any PC can copy-paste the install command from this README and
 | `Permission denied` / `WinError 5` / `Access is denied` | No permission to write into system Python | Add `--user`: `py -m pip install --user git+https://github.com/blessedsaunyama/voucher-maker.git`. |
 | `externally-managed-environment` | macOS/Linux system Python is protected | Use `pipx install git+https://github.com/blessedsaunyama/voucher-maker.git`, or create a venv: `python3 -m venv venv; source venv/bin/activate; pip install git+...`. |
 | Red text ending in `Exited with code 1` but `Successfully installed voucher-maker` | A warning on stderr (often the PATH warning); the install actually worked | Check for `Successfully installed` - if present, it worked. Run the PATH fix if needed. |
+| `py : Running command git clone ...` / `CategoryInfo : NotSpecified` / `NativeCommandError` inside a log | Windows PowerShell turned git's normal progress output on stderr into a red error block because `2>&1` was used | **Harmless**, not an install failure. If the log also says `Successfully installed`, it worked. |
+| Log stops after `Requirement already satisfied: ...` with no `Successfully installed` | The install was interrupted or the log was read while pip was still building the wheel | Re-run and **wait** until `Successfully installed voucher-maker-0.3.0` appears (wheel build can take ~1 minute). |
 
-**To capture your exact error for help**, run in PowerShell:
+**The one line that confirms success:** `Successfully installed voucher-maker-0.3.0`. If your log ends before it, the install did not finish.
+
+**To capture a clean, readable log for help**, run in PowerShell (Windows PowerShell's plain `>` writes UTF-16, which some editors show as garbled/binary):
 
 ```powershell
-py -m pip install git+https://github.com/blessedsaunyama/voucher-maker.git > install-log.txt 2>&1
+py -m pip install git+https://github.com/blessedsaunyama/voucher-maker.git 2>&1 | Out-File -Encoding utf8 install-log.txt
 ```
 
 Then paste the contents of `install-log.txt` here.

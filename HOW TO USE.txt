@@ -57,8 +57,20 @@ COMMON INSTALL ERRORS AND FIXES
   Red text / "Exited with code 1" but "Successfully installed voucher-maker"
     -> That was only a warning on stderr. The install succeeded.
 
-  To save your exact error so you can share it, run in PowerShell:
-    py -m pip install git+https://github.com/blessedsaunyama/voucher-maker.git > install-log.txt 2>&1
+  In a log: "py : Running command git clone ..." / "NativeCommandError" /
+    "CategoryInfo : NotSpecified"
+    -> Harmless. PowerShell turns git's normal progress messages into a red
+       block when you use 2>&1. It is NOT an install failure.
+
+  Log stops after "Requirement already satisfied: ..." with no
+    "Successfully installed voucher-maker-0.3.0"
+    -> Interrupted, or you read the log while pip was still building the wheel
+       (can take about a minute). Run the install again and WAIT for:
+       Successfully installed voucher-maker-0.3.0
+
+  To save a clean, readable log (plain ">" in Windows PowerShell writes UTF-16
+  which some editors show as garbled/binary):
+    py -m pip install git+https://github.com/blessedsaunyama/voucher-maker.git 2>&1 | Out-File -Encoding utf8 install-log.txt
   Then paste the contents of install-log.txt.
 
   Want to test installing it yourself? Safe to do:
