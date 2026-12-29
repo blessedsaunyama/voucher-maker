@@ -61,6 +61,12 @@ tokens "C:\path\to\export.csv"
 > ```powershell
 > $p = py -c "import sysconfig; print(sysconfig.get_path('scripts'))"; $u = [Environment]::GetEnvironmentVariable('Path','User'); if ($u -notlike "*$p*") { [Environment]::SetEnvironmentVariable('Path', $u.TrimEnd(';') + ';' + $p, 'User'); "Added to PATH: $p" }
 > ```
+> To verify in the **same** terminal without reopening it:
+> ```powershell
+> $env:Path = [Environment]::GetEnvironmentVariable('Path','Machine') + ';' + [Environment]::GetEnvironmentVariable('Path','User'); vouchers --about
+> ```
+> Or run it right now by full path: `& "$p\vouchers.exe" --about`
+>
 > Or simply use **`Voucher Maker.exe`** below - no Python, no PATH setup.
 
 > **macOS / Linux:** if `vouchers` is not found, run `python3 -m pip install --user git+https://github.com/blessedsaunyama/voucher-maker.git` and add `~/.local/bin` to PATH, or use `python3 -m vouchers.cli` directly.

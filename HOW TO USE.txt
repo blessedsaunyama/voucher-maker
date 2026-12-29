@@ -35,6 +35,10 @@ INSTALL ONCE, RUN FROM ANYWHERE
   If Windows says 'vouchers' is not recognised in a new terminal, run this
   once in PowerShell and open a new terminal (no admin needed):
     $p = py -c "import sysconfig; print(sysconfig.get_path('scripts'))"; $u = [Environment]::GetEnvironmentVariable('Path','User'); if ($u -notlike "*$p*") { [Environment]::SetEnvironmentVariable('Path', $u.TrimEnd(';') + ';' + $p, 'User'); "Added to PATH: $p" }
+  Want to test in the SAME terminal without reopening it?
+    $env:Path = [Environment]::GetEnvironmentVariable('Path','Machine') + ';' + [Environment]::GetEnvironmentVariable('Path','User'); vouchers --about
+  Or run it right now by full path:
+    & "$p\vouchers.exe" --about
   Or just use "Voucher Maker.exe" - no Python or PATH setup needed.
 
 COMMON INSTALL ERRORS AND FIXES
