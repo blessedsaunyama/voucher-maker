@@ -2,6 +2,7 @@
 *.py[cod]
 *.pdf
 *.csv
+!sample-test.csv
 *.html
 *.htm
 build/

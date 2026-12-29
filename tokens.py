@@ -808,16 +808,7 @@ def process_file(path, S, seen, used_outputs, cli_price=None, cli_valid=None, ou
 
 def find_candidates(folder, explicit):
     if explicit:
-        out = []
-        for f in explicit:
-            if is_url(f):
-                try:
-                    out.append(download_url_to_temp(f))
-                except Exception as e:
-                    print(f"ERROR: could not download {f}: {e}")
-                continue
-            out.append(Path(f))
-        return out
+        return list(explicit)
     result = []
     try:
         for p in sorted(folder.iterdir(), key=lambda x: x.name.lower()):
@@ -1011,7 +1002,7 @@ def main(argv=None):
 
         print(f"Found {len(candidates)} file(s):")
         for p in candidates:
-            print(f"  - {p.name}")
+            print(f"  - {p.name if isinstance(p, Path) else p}")
         print()
 
         seen = {}
