@@ -137,10 +137,10 @@ COMMON INSTALL ERRORS AND FIXES
        block when you use 2>&1. It is NOT an install failure.
 
   Log stops after "Requirement already satisfied: ..." with no
-    "Successfully installed voucher-maker-0.3.0"
+    "Successfully installed voucher-maker-..."
     -> Interrupted, or you read the log while pip was still building the wheel
        (can take about a minute). Run the install again and WAIT for:
-       Successfully installed voucher-maker-0.3.0
+       Successfully installed voucher-maker-...
 
   SAVE A CLEAN LOG TO SHARE:
     Windows PowerShell (plain ">" writes UTF-16, which some editors show as
@@ -159,7 +159,7 @@ COMMON INSTALL ERRORS AND FIXES
                   (then paste the ONE-LINE Windows install command above)
     macOS/Linux:  pipx uninstall voucher-maker
                   (then paste the ONE-LINE pipx command above)
-  It prints "Successfully installed voucher-maker-0.3.0" (or "installed
+  It prints "Successfully installed voucher-maker-..." (or "installed
   package voucher-maker" with pipx) and then the Voucher Maker banner.
   For a forced clean reinstall on Windows, add --force-reinstall after --user.
   Your settings and PDFs stay untouched.
@@ -195,8 +195,11 @@ UPDATING THE APP
   copy the updated script files over your folder.
 
   Check your version:
+    vouchers --version  (or vouchers -V)     prints the installed version offline
+    vouchers --check-update                  asks GitHub if a newer version exists
     Windows / plain pip:  py -m pip show voucher-maker
     pipx:                 pipx show voucher-maker
+  --check-update is opt-in only: generating PDFs never contacts the internet.
 
   IMPORTANT: your settings and PDFs are NEVER lost on update. Settings live in
   your safe user config folder, outside the installed package. Only run

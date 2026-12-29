@@ -174,9 +174,9 @@ So yes: anyone on any Windows/macOS/Linux PC can copy-paste the command from thi
 | `Permission denied` / `WinError 5` / `Access is denied` | No permission to write into system Python | Use `--user` (Windows command above already does). |
 | Red text ending in `Exited with code 1` but `Successfully installed voucher-maker` | A warning on stderr (often the PATH warning); the install actually worked | Check for `Successfully installed` - if present, it worked. Run the PATH fix if needed. |
 | `py : Running command git clone ...` / `CategoryInfo : NotSpecified` / `NativeCommandError` inside a log | Windows PowerShell turned git's normal progress output on stderr into a red error block because `2>&1` was used | **Harmless**, not an install failure. If the log also says `Successfully installed`, it worked. |
-| Log stops after `Requirement already satisfied: ...` with no `Successfully installed` | The install was interrupted or the log was read while pip was still building the wheel | Re-run and **wait** until `Successfully installed voucher-maker-0.3.0` (or `installed package voucher-maker` in pipx) appears; wheel build can take ~1 minute. |
+| Log stops after `Requirement already satisfied: ...` with no `Successfully installed` | The install was interrupted or the log was read while pip was still building the wheel | Re-run and **wait** until `Successfully installed voucher-maker-...` (or `installed package voucher-maker` in pipx) appears; wheel build can take ~1 minute. |
 
-**What confirms success:** `Successfully installed voucher-maker-0.3.0` (pip) or `installed package voucher-maker` (pipx), followed by the Voucher Maker banner from `vouchers --about`. If your log ends before that, the install did not finish.
+**What confirms success:** `Successfully installed voucher-maker-...` (pip) or `installed package voucher-maker` (pipx), followed by the Voucher Maker banner from `vouchers --about`. If your log ends before that, the install did not finish.
 
 ### Capture install / run logs to share
 
@@ -213,6 +213,8 @@ vouchers                                  # all voucher CSV/HTML files in curren
 vouchers 1g.csv                           # one specific file
 vouchers 1g.csv 3g.csv                    # several files
 vouchers --help                           # built-in help
+vouchers --version (-V)                   # installed version
+vouchers --check-update                   # check GitHub for a newer version
 vouchers --about                          # author, contact and dedication
 ```
 
@@ -254,7 +256,9 @@ vouchers --reset-settings --yes
 | `--reset-settings` | Ask before restoring all defaults |
 | `--reset-settings --yes` | Restore all defaults without asking |
 | `--help` / `-h` | Show built-in help |
-| `--about` | Show author, contact and dedication |
+| `--version` / `-V` | Print the installed version and exit | `vouchers --version` |
+| `--check-update` | Opt-in check against GitHub for a newer version (needs internet; never automatic) | `vouchers --check-update` |
+| `--about` | Show author, contact and dedication | `vouchers --about` |
 
 ---
 
@@ -477,7 +481,7 @@ py -m pip install --user --no-warn-script-location --upgrade --force-reinstall g
 | Windows / plain pip | `py -m pip show voucher-maker` (or `python3 -m pip show voucher-maker`) |
 | pipx | `pipx show voucher-maker` |
 
-The current version is `0.3.0` (in `pyproject.toml`). There is no `vouchers --version` flag yet.
+Run `vouchers --version` (or `-V`) to print your installed version offline, or `vouchers --check-update` to ask GitHub whether a newer version exists. `--check-update` is **opt-in only** - normal voucher generation never goes online, and if you are offline it prints a friendly message and carries on. The current version is `0.4.0` (in `pyproject.toml`).
 
 **Your settings and PDFs are always preserved** by updates: settings live in your per-user config folder (not inside the installed package), so `--set` customisations, prices, layout and output folder survive uninstall/reinstall. Generated PDFs and CSVs are never touched. If you ever want to start fresh, use `vouchers --reset-settings --yes` (not needed for an update).
 

@@ -18,6 +18,9 @@ from datetime import datetime
 from pathlib import Path
 
 ABOUT = "Voucher Maker by Blessed Tanaka Saunyama (saunyamabt.dev, 0787869769, saunyamajunior@gmail.com) | Dedicated to Vincent Kurauvoune"
+VERSION = "0.4.0"
+UPDATE_URL = "https://raw.githubusercontent.com/blessedsaunyama/voucher-maker/main/pyproject.toml"
+UPDATE_PAGE = "https://github.com/blessedsaunyama/voucher-maker#install"
 
 DEFAULT_SETTINGS = {
     "title": "Skycomm Internet",
@@ -791,10 +794,57 @@ def find_candidates(folder, explicit):
     return result
 
 
+def current_version():
+    """Installed package version, or the built-in VERSION for standalone use."""
+    try:
+        from importlib.metadata import version
+        return version("voucher-maker")
+    except Exception:
+        return VERSION
+
+
+def _version_tuple(v):
+    parts = [int(x) for x in re.findall(r"\d+", v)[:3]]
+    return tuple(parts) if parts else (0,)
+
+
+def check_for_update(timeout=5):
+    """Opt-in check against the latest pyproject.toml on GitHub (never automatic)."""
+    installed = current_version()
+    print(f"Voucher Maker {installed}")
+    print("Checking GitHub for a newer version...")
+    try:
+        from urllib.request import Request, urlopen
+        req = Request(UPDATE_URL, headers={"User-Agent": f"voucher-maker/{installed}"})
+        with urlopen(req, timeout=timeout) as resp:
+            text = resp.read().decode("utf-8", errors="replace")
+        match = re.search(r'^\s*version\s*=\s*["\']([^"\']+)["\']', text, re.M)
+        if not match:
+            print("Could not read the latest version from GitHub. Try again later.")
+            return 0
+        latest = match.group(1).strip()
+    except Exception as e:
+        print(f"Could not check for updates ({type(e).__name__}). No problem - normal use does not need internet.")
+        print(f"Updates and instructions: {UPDATE_PAGE}")
+        return 0
+    if _version_tuple(latest) > _version_tuple(installed):
+        print(f"Update available: {latest} (you have {installed}).")
+        print(f"To update, paste the install command for your OS from: {UPDATE_PAGE}")
+        print("Your settings and PDFs are kept.")
+    else:
+        print(f"You are up to date ({installed}).")
+    return 0
+
+
 def print_help(program):
     print(f"{ABOUT}\n")
     print("Usage:")
     print(f"  {program} [file.csv ...] [options]")
+    print("")
+    print("Info options:")
+    print("  --version (-V)           Show the installed version and exit")
+    print("  --check-update           Check GitHub for a newer version (needs internet)")
+    print("  --about                  Show author, contact and dedication")
     print("")
     print("Generation options:")
     print("  --price USD1.00          Price printed on cards (overrides settings for this run)")
@@ -826,7 +876,7 @@ def print_help(program):
     print("Files with the same vouchers are skipped, even if the file names differ.")
     print("Validity is read from the CSV Uptime Limit column; price comes from settings.")
     print("")
-    print("Use --about to see author details.")
+    print(f"Current version: {current_version()} (run --check-update to see if a newer one exists).")
 
 
 def main(argv=None):
@@ -836,6 +886,11 @@ def main(argv=None):
     if "-h" in argv or "--help" in argv:
         print_help(program)
         return 0
+    if "--version" in argv or "-V" in argv:
+        print(f"Voucher Maker {current_version()}")
+        return 0
+    if "--check-update" in argv:
+        return check_for_update()
     if "--about" in argv:
         print(ABOUT)
         return 0
